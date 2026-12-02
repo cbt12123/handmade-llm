@@ -34,6 +34,7 @@ export const practice=documents.filter(d=>d.kind==='practice').sort((a,b)=>a.sou
 const allowed = new Set(['.md','.py','.cu','.cuh','.cpp','.h','.json','.txt','.csv','.tsv','.yaml','.yml','.toml','.sh','.png','.jpg','.jpeg','.svg','.pdf','.ipynb','.html']);
 const files = ['images','script','assets','data','outputs/environment','outputs/learning','outputs/part02','outputs/part03','outputs/part04','outputs/part05','outputs/part06','outputs/part07','output/pdf','tools'].flatMap(p=>fs.existsSync(path.join(root,p))?walk(path.join(root,p)):[])
   .filter(p=>allowed.has(path.extname(p).toLowerCase())||path.basename(p).startsWith('Dockerfile'))
+  .filter(p=>!relative(p).startsWith('outputs/part06/build/')&&!/^outputs\/part06\/trace-/.test(relative(p)))
   .filter(p=>!relative(p).startsWith('outputs/part07/build/')&&!relative(p).startsWith('outputs/part07/pdf-qa/'))
   .filter(p=>!p.includes('__pycache__')&&!p.includes('node_modules'))
   .filter(p=>!relative(p).startsWith('output/pdf/')||relative(p)==='output/pdf/course-complete.pdf')
