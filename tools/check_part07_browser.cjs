@@ -37,4 +37,3 @@ const out=path.join(root,'outputs/review/part07-site');fs.mkdirSync(out,{recursi
     console.log('Chapter36 browser checks passed: 1440/390/320px, formula/image/nav and search.');
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});
-
