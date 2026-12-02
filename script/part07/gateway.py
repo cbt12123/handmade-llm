@@ -3,10 +3,12 @@ import argparse,json,time
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from common import INSTRUCTION,encode_inputs
 from check_services import infer
+from padding import plan_batches, restore_vectors
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--route',choices=['tf','bge_fp32','bge_fp16'],default='bge_fp16')
-    p.add_argument('--port',type=int,default=18503);args=p.parse_args()
+    p.add_argument('--port',type=int,default=18503)
+    p.add_argument('--padding-policy',choices=['fixed512','buckets'],default='buckets');args=p.parse_args()
     class Handler(BaseHTTPRequestHandler):
         def reply(self,status,data):
             body=json.dumps(data,ensure_ascii=False).encode()
@@ -25,12 +27,13 @@ def main():
                 if kind not in ['query','passage']:raise ValueError('kind must be query or passage')
                 if kind=='query':texts=[INSTRUCTION+t for t in texts]
                 start=time.perf_counter()
-                # Fixed bucket keeps even a one-character input inside the engine profile.
+                # Canonical truncation happens once; bucketing only removes masked padding.
                 feed=encode_inputs(texts,512)
-                vectors=infer(args.route,feed)
+                jobs=plan_batches(feed,args.padding_policy)
+                vectors=restore_vectors([(ids,infer(args.route,x)) for ids,x in jobs],len(texts))
                 self.reply(200,{'model':'BAAI/bge-base-zh-v1.5','route':args.route,
                                 'embeddings':vectors.tolist(),'elapsed_ms':(time.perf_counter()-start)*1000,
-                                'max_tokens':512,'truncation':True})
+                                'max_tokens':512,'truncation':True,'padding_policy':args.padding_policy})
             except (ValueError,TypeError,json.JSONDecodeError) as e:self.reply(400,{'error':str(e)})
             except Exception:self.reply(502,{'error':'embedding backend failed'})
     print(f'Local text gateway http://127.0.0.1:{args.port}/embed route={args.route}',flush=True)

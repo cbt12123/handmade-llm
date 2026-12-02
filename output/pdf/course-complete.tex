@@ -17786,6 +17786,300 @@ TF Serving的线程池、batching配置和GPU内存设置也会影响结果。�
 
 
 
+\section*{优化先从哪里下手：拆开一次请求的成本}\label{doc-71c5d5477463fe96}
+\addcontentsline{toc}{section}{优化先从哪里下手：拆开一次请求的成本}
+
+
+服务能返回向量，只证明部署成功。优化必须回答：改了哪一项，减少了哪一段开销，在相同输入和精度约束下获得了什么收益。这里沿用上一节已部署的模型，不更换权重来制造更快的结果。
+
+
+
+
+
+一次原始文本请求至少经历分词、客户端编码与传输、服务排队、GPU计算、响应传输与解析。前面的HTTP测量从已经分词的输入开始，因此没有覆盖CPU分词。\texttt{trtexec}报告中的GPU Compute Time又比HTTP口径更窄。两组时间不能直接相减，声称差值就是网络开销：它们不一定使用相同连接、执行调度和计时方法。
+
+
+
+
+\begingroup\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.35}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.3053\linewidth}>{\raggedright\arraybackslash}p{0.3053\linewidth}>{\raggedright\arraybackslash}p{0.3053\linewidth}}
+\toprule
+\textbf{观察到的问题} & \textbf{优先修改什么} & \textbf{用什么验证} \\
+\midrule\endfirsthead
+\toprule
+\textbf{观察到的问题} & \textbf{优先修改什么} & \textbf{用什么验证} \\
+\midrule\endhead\bottomrule\endfoot
+
+同一B、S下，GPU计算占主要时间 & FP16与执行计划 & 同形状原生GPU计算时间、向量误差 \\
+
+短文本也被补到512 token & 长度分桶，减少masked padding & 有效/补齐token数、同一批文本完成时间 \\
+
+并发很多，实际执行batch仍接近1 & 动态合批与等待窗口 & 生效配置、执行计数、吞吐与P95 \\
+
+GPU计算很快，但原始文本接口仍慢 & 分词、JSON、连接与拷贝 & 分阶段计时；暂不把gRPC当作必然提速 \\
+
+\end{longtable}\endgroup
+
+
+
+下面逐个改变变量。先比较FP32与FP16，固定输入形状；再固定FP16 engine，改变padding；最后固定长度与engine，改变服务调度。不把三次实验的加速比相乘当作系统总收益。
+
+
+
+\section*{优化一：用FP16减少计算与权重存储成本}\label{doc-79ef98fdc693258f}
+\addcontentsline{toc}{section}{优化一：用FP16减少计算与权重存储成本}
+
+
+第一步不是换成更小的模型，而是保留BGE-base权重与输出定义，改变TensorRT构建精度。构建脚本中的实际开关如下：
+
+
+
+
+\begin{Verbatim}[fontsize=\small,breaklines=true,breakanywhere=true,frame=single,rulecolor=\color{CodeBorder},framesep=2.5mm]
+config = builder.create_builder_config()
+config.set_memory_pool_limit(trt.MemoryPoolType.WORKSPACE, 2 << 30)
+if args.fp16:
+    config.set_flag(trt.BuilderFlag.FP16)
+\end{Verbatim}
+
+
+
+它允许构建器选用FP16实现，不表示每一层、每个输出都必须是FP16。模型输出仍为FP32，内部选用的实现仍需通过误差测试。FP32对照没有关闭TF32，因此不要把它称为严格禁用低精度乘法的科学基线。
+
+
+
+
+
+用同一ONNX分别构建两份engine，再用同一tokenizer生成的B=8、S=128输入运行原生工具。完整命令见\href{https://github.com/cbt12123/handmade-llm/blob/main/script/part07/benchmark\_trt.sh}{GPU测量脚本}，输出见章末原生日志。本次GPU计算中位数从10.2164ms降至3.36537ms，约3.04倍；engine从408.60MB降至207.46MB，减少约49.2\%。这两项分别描述执行速度和磁盘产物大小，不能直接推出服务显存减半。
+
+
+
+
+
+再检查服务层能否保留这项收益：同为B=8、S=128，串行HTTP P50从15.24ms降至7.88ms，约1.93倍。该口径包含额外的编码和传输，所以它与3.04倍GPU收益不同，不能只挑最大的数字来宣传。
+
+
+
+
+
+最后验收代价。FP16服务相对参考向量的最小余弦为0.99999231，最大范数误差为0.000519，六条教学检索探针仍为6/6。它通过本章门槛，不表示任意真实检索集都无损。若业务要求更严格，应扩大查询集并检查排序；误差超标时再定位敏感层，不能先把所有阈值放宽。
+
+
+
+
+
+本步骤的结论是：本机FP16在既定精度门槛下具有实际收益。没有测过的INT8校准、量化质量和插件优化不记为已完成。
+
+
+
+\section*{优化二：短文本不要一律补到512}\label{doc-9300d6e016de84f6}
+\addcontentsline{toc}{section}{优化二：短文本不要一律补到512}
+
+
+第一版文本网关为了简化形状管理，每条请求都补到512。\texttt{attention\_\allowbreak{}mask=0}能阻止补齐位置作为有效内容参与注意力，却不意味着普通稠密BERT实现会跳过这些位置对应的全部矩阵计算。只把mask填对，还没有消除padding的算力成本。
+
+
+
+
+
+例如12条文本若统一补到512，输入包含6144个token位置；如果这12条都不超过32，只补到32则为384个位置。位置数减少16倍，不代表延迟就减少16倍：编码器中既有随S近似线性变化的投影与前馈网络，也有随S平方增长的注意力项，还有服务的固定成本。
+
+
+
+
+
+这里使用32、128、512三个桶。先按原规则完成一次分词和最多512 token的截断，再数每行mask中的有效token数；选择能容纳该长度的最小桶。改变的是右侧补齐，不删除有效token，也不改变查询前缀。
+
+
+
+
+\begin{Verbatim}[fontsize=\small,breaklines=true,breakanywhere=true,frame=single,rulecolor=\color{CodeBorder},framesep=2.5mm]
+lengths = feed['attention_mask'].sum(axis=1)
+groups = {32: [], 128: [], 512: []}
+for row, length in enumerate(lengths):
+    bucket = next(size for size in groups if length <= size)
+    groups[bucket].append(row)
+\end{Verbatim}
+
+
+
+每组保留原始行号，只把三组输入同时切到该桶长。向量返回后按行号放回原数组。这个恢复步骤不能省：排序改变可能使第一个问题收到另一个问题的向量，单看维度和NaN检查发现不了。
+
+
+
+
+
+最小桶32也落在engine的最小长度8之上；不能直接用一字输入的真实长度去调用不支持该形状的engine。当前最大batch32与三个桶均处于既有profile支持范围内，不必为了这个应用侧优化重建engine。
+
+
+
+
+
+实现位于\href{https://github.com/cbt12123/handmade-llm/blob/main/script/part07/padding.py}{padding.py}。文本网关默认启用分桶，也保留原策略作为可运行对照：
+
+
+
+
+\begin{Verbatim}[fontsize=\small,breaklines=true,breakanywhere=true,frame=single,rulecolor=\color{CodeBorder},framesep=2.5mm]
+# 原版：每批统一补齐到512
+docker exec ch36-dev python3 script/part07/gateway.py --padding-policy fixed512
+# 停止上一个网关后，运行分桶版本
+docker exec ch36-dev python3 script/part07/gateway.py --padding-policy buckets
+\end{Verbatim}
+
+
+
+用\href{https://github.com/cbt12123/handmade-llm/blob/main/script/part07/optimize\_padding.py}{分桶对照脚本}复现实验：
+
+
+
+
+\begin{Verbatim}[fontsize=\small,breaklines=true,breakanywhere=true,frame=single,rulecolor=\color{CodeBorder},framesep=2.5mm]
+docker exec ch36-dev python3 script/part07/optimize_padding.py
+\end{Verbatim}
+
+
+
+脚本分别测短文本和长短混合文本。每组都使用相同token张量、同一FP16 engine，对照策略各预热5次，再交替先后顺序测30轮。计时包含整批HTTP调用、分桶造成的多次请求以及向量顺序恢复，不包含分词与预先生成分桶计划；因此它是“已分词输入的策略对照”，不是完整网关压测。逐轮原始耗时、各桶行号和形状都进入报告。
+
+
+
+
+
+除了比较两种FP16策略，还让两者分别与同批固定512输入的FP32输出核验。短文本集合沿用六条资料和六条查询，额外检查检索Top-1；混合集合含不同长度的12条文本，检查恢复行序后的逐行向量误差。测试覆盖32/33、128/129、512等桶边界以及最短输入。
+
+
+
+\subsection*{分桶优化的实测对照}\label{doc-4191359c345accc6}
+\addcontentsline{toc}{subsection}{分桶优化的实测对照}
+
+
+以下数据来自同一次补充实验；两组策略各预热5次，交替顺序测30轮。每行时间是完成整个12条文本集合的耗时，不是单条延迟。短文本与混合集合分别比较，不与前一次服务实验跨运行相除。
+
+
+
+
+\begingroup\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.35}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.1149\linewidth}>{\raggedright\arraybackslash}p{0.1149\linewidth}>{\raggedright\arraybackslash}p{0.1149\linewidth}>{\raggedright\arraybackslash}p{0.1149\linewidth}>{\raggedright\arraybackslash}p{0.1149\linewidth}>{\raggedright\arraybackslash}p{0.1149\linewidth}>{\raggedright\arraybackslash}p{0.1149\linewidth}}
+\toprule
+\textbf{负载} & \textbf{策略} & \textbf{各请求B×S} & \textbf{补齐后token位置数} & \textbf{整批P50/ms} & \textbf{整批P95/ms} & \textbf{文本/秒} \\
+\midrule\endfirsthead
+\toprule
+\textbf{负载} & \textbf{策略} & \textbf{各请求B×S} & \textbf{补齐后token位置数} & \textbf{整批P50/ms} & \textbf{整批P95/ms} & \textbf{文本/秒} \\
+\midrule\endhead\bottomrule\endfoot
+
+短文本 & fixed512 & 12×512 & 6144 & 30.94 & 31.78 & 387.3 \\
+
+短文本 & buckets & 7×32、5×128 & 864 & 17.83 & 19.93 & 659.4 \\
+
+长短混合 & fixed512 & 12×512 & 6144 & 30.92 & 31.61 & 388.3 \\
+
+长短混合 & buckets & 4×32、4×128、4×512 & 2688 & 25.86 & 29.26 & 456.5 \\
+
+\end{longtable}\endgroup
+
+
+
+短文本有效token长度为\texttt{[31, 35, 33, 30, 25, 30, 28, 29, 36, 31, 34, 36]}，有效token总数378。分桶后补齐位置减少85.9\%，本次整批P50比值为1.73倍（fixed512/buckets）。两策略输出最小余弦为0.99998629，最大绝对差为0.000977。
+
+
+
+
+
+短文本两种策略均保留六问Top-1的6/6结果。
+
+
+
+
+
+长短混合有效token长度为\texttt{[11, 9, 9, 12, 68, 90, 112, 112, 212, 242, 272, 302]}，有效token总数1451。分桶后补齐位置减少56.2\%，本次整批P50比值为1.20倍（fixed512/buckets）。两策略输出最小余弦为0.99998158，最大绝对差为0.001221。
+
+
+
+
+
+所有策略还分别通过同批FP32参考的方向、绝对误差与范数门槛。这只是共享GPU上的两种固定教学负载，不是生产流量分布；没有测到的参数范围、分桶边界搜索和多实例收益不作外推。原始样本、有效长度与每个桶的原始行号见\href{https://github.com/cbt12123/handmade-llm/blob/main/outputs/part07/padding-optimization.json}{分桶优化报告}。
+
+
+
+
+
+分桶也有代价：同一批长短混合文本可能拆成三个串行HTTP请求，降低padding却增加请求次数。短文本能受益不代表混合批次必定更快；必须查看完整一批的完成时间。该实现也没有跨用户请求等待或自动合并，不把应用分桶和Triton动态批处理混为一谈。
+
+
+
+\section*{优化三：用动态批处理提高并发下的GPU利用率}\label{doc-148820bbbf6bf0a5}
+\addcontentsline{toc}{section}{优化三：用动态批处理提高并发下的GPU利用率}
+
+
+长度分桶解决“每次计算多少无效位置”，动态批处理解决“能否把多个兼容小请求一起执行”。它适用于输入相互独立的Embedding推理；本章先固定S=128，以免把长度变化与调度收益混在一起。
+
+
+
+
+
+首先建立真正关闭动态合批的基线：模型配置不含\texttt{dynamic\_\allowbreak{}batching}，服务端还要设置\texttt{-\allowbreak{}-\allowbreak{}disable-\allowbreak{}auto-\allowbreak{}complete-\allowbreak{}config}。然后读取\texttt{/\allowbreak{}v2/\allowbreak{}models/\allowbreak{}bge\_\allowbreak{}fp16/\allowbreak{}config}核对生效配置。只看磁盘文件不够，本次就发现后端会自动补上动态批处理。
+
+
+
+
+
+第二步，在同一份FP16配置中添加：
+
+
+
+
+\begin{Verbatim}[fontsize=\small,breaklines=true,breakanywhere=true,frame=single,rulecolor=\color{CodeBorder},framesep=2.5mm]
+dynamic_batching {
+  preferred_batch_size: [4, 8]
+  max_queue_delay_microseconds: 1000
+}
+\end{Verbatim}
+
+
+
+重新加载模型或重启本章自己的服务容器，再读取生效配置。等待上限1000微秒只约束调度器为凑batch而等待的这部分时间，不是请求总延迟的上限，也不包含前面排队和实际计算。调度规则见\href{https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user\_guide/batcher.html}{NVIDIA动态批处理文档}。
+
+
+
+
+
+第三步，每组发送相同的64次B=1、S=128请求，并发8；分别记录开始和结束的\texttt{inference\_\allowbreak{}count}与\texttt{execution\_\allowbreak{}count}。计算“新增推理样本数÷新增执行次数”，而不是根据每秒请求数猜有没有合批。
+
+
+
+
+
+本次真正关闭合批时执行64次，平均batch=1；显式配置后执行26次，平均batch约2.46。吞吐从256.7提高到536.9文本/秒，约2.09倍；P95从33.88ms降至20.08ms。首选batch为4/8不表示实际平均batch就是4或8，流量到达与超时都会影响最终组合。
+
+
+
+
+
+但测试还保留了默认自动合批：604.9文本/秒、P95为16.23ms。这组优于本次手动4/8、1000微秒配置。因此本次能够证明“合批比关闭合批好”，不能证明“手调参数比默认好”。按这三组样本选择时，应保留自动配置作为候选，而不是因为它没有手写参数就排除它。
+
+
+
+
+
+继续调优时，先固定真实业务的长度分布与并发，再每次只改等待窗口或首选batch中的一个，记录P95约束下吞吐。多实例、CUDA Graph、INT8等均需独立对照，不把配置建议写成实测结论。本章当前没有完成这些项目的参数搜索。
+
+
+
+\section*{这三步优化最后交付什么}\label{doc-44d96e5c9a2808d7}
+\addcontentsline{toc}{section}{这三步优化最后交付什么}
+
+
+优化产物应包括可回退的策略、相同输入的正确性验证和原始测量记录。本章保留FP32/FP16两份engine构建脚本、\texttt{fixed512}/\texttt{buckets}两种网关策略，以及关闭/自动/显式合批三份生效配置。
+
+
+
+
+
+对当前案例，FP16减少计算和engine大小，分桶减少masked padding，动态合批改变并发调度。每步都可能改变精度、单次延迟或吞吐，不能只写“开启优化”。下面的实测记录给出完整输入形状、误差与耗时，读者可以逐项核对。
+
+
+
 \section*{正确性、性能与应用效果分别验收}\label{doc-33b8b9948d73c39e}
 \addcontentsline{toc}{section}{正确性、性能与应用效果分别验收}
 
@@ -22090,7 +22384,7 @@ docker stop ch36-triton ch36-tf ch36-dev
 \addcontentsline{toc}{subsection}{原始文本接口}
 
 
-可选的\href{https://github.com/cbt12123/handmade-llm/blob/main/script/part07/gateway.py}{本地网关}统一两种后端的原始文本接口。默认固定512 token桶，便于说明截断和形状边界；这不是短文本最优配置。
+可选的\href{https://github.com/cbt12123/handmade-llm/blob/main/script/part07/gateway.py}{本地网关}统一两种后端的原始文本接口。默认按32、128、512 token分桶，保留原始顺序；用--padding-policy fixed512回到旧的统一512策略。两者最多截断到512，不更改有效token。
 
 
 
@@ -22151,6 +22445,27 @@ docker exec ch36-dev /opt/ch36-grpc/bin/python script/part07/check_grpc.py
 
 
 HTTP客户端是主线，gRPC客户端补充核验同一输出。TF gRPC采样预构造请求并复用通道；HTTP采样每次编码JSON并创建请求连接，不能把两组耗时差都归因于模型计算或传输协议。实际TF容器未发布宿主机gRPC端口时，可用\texttt{-\allowbreak{}-\allowbreak{}url <容器IP>:8500}在Docker宿主网络内调用；上面的新启动命令同时发布了本机18505端口。
+
+
+
+\subsection*{优化实验复现}\label{doc-32224f0ac2d69662}
+\addcontentsline{toc}{subsection}{优化实验复现}
+
+
+正文新增了FP16、长度分桶、动态合批三条逐步优化路线。分桶不是仅供阅读的伪代码，网关默认执行padding.py的分组与行序恢复。
+
+
+
+
+\begin{Verbatim}[fontsize=\small,breaklines=true,breakanywhere=true,frame=single,rulecolor=\color{CodeBorder},framesep=2.5mm]
+docker exec ch36-dev python3 script/part07/test_padding.py
+docker exec ch36-dev python3 script/part07/optimize_padding.py
+docker exec ch36-dev python3 script/part07/verify_gateway.py --route bge_fp16
+\end{Verbatim}
+
+
+
+对照脚本使用同一批token、同一个FP16 engine，策略交替顺序各测30轮；计时不含分词与计划构建。完整报告见\href{https://github.com/cbt12123/handmade-llm/blob/main/outputs/part07/padding-optimization.json}{分桶优化报告}，其中包含实际形状、原始行号、原始耗时和相同输入的精度核验。短文本集合保留六问检索Top-1检查。
 
 
 

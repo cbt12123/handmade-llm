@@ -3,8 +3,8 @@
   "chapters": 36,
   "math_blocks": 90,
   "inline_math": 367,
-  "tables": 65,
-  "code_blocks": 341,
+  "tables": 67,
+  "code_blocks": 347,
   "unique_images": 89,
   "sources": {
     "README.md": "c1eeca89844ed6c1fe077912ceed852d7527abd5a868cba93bc9c54583f01098",
@@ -49,7 +49,7 @@
     "第六部分-NVIDIA算子开发/34-把融合算子接入真实推理.md": "ea7e536597b346bd1a162b32f60e845075d93195707dc7632b25f06aef05c741",
     "第六部分-NVIDIA算子开发/35-算子部署评价与交付.md": "c45cc61876fedbd2ca28bbbf223f553edb65af09fd442bf74eb424b23a9b46bd",
     "第七部分-扩展应用与探索/README.md": "b6b8eeedcca2da0a079d20f1ed89a1c9e6dabe4c4e58dedc62b7abc119c66133",
-    "第七部分-扩展应用与探索/36-Embedding模型的服务化部署与推理优化.md": "bab479cc7e446cb4110fa4ff0ec833b96445bdcabc5d53837e862f1fafd63892",
+    "第七部分-扩展应用与探索/36-Embedding模型的服务化部署与推理优化.md": "66c1a7f579d3ae85c083b1cc1e478dd9fa60d0ef49837a25351082e9e6aa5cfa",
     "附录/01-环境准备与复现.md": "b797624ff5bdc925696c55678a63403d1addbafc5750d5bac607cb978b3d2b42",
     "附录/02-学习路线与前置自测.md": "75b554038a000e772e2c0d22eba69de789df15cc05318f5ebe3361a4a1e7c7e4",
     "附录/03-读懂后续工程代码.md": "8ba770357a68f56c64bc66c369fb3c2e31b67e1b76092353bcf791d8376d91a6",
@@ -68,7 +68,7 @@
     "assets/part05/skills/practice/SKILL.md": "9e953d6e00740cb0fdd2b8dd5cd065e64261c7406f3a12800aba4ea22a8a7e8a",
     "assets/part05/skills/review/SKILL.md": "ccd3a841b55d29711ddaaec3d0bb91df0b9489c7bb0f1c694ea36b50a8d000cc",
     "assets/part06/README.md": "863252f811cbc0563a07065d9f6232e809fc48f34fec9457ed7d92197b1a4ed1",
-    "assets/part07/README.md": "d8f28c5f540823ad1a19abd8893a1c7d662f4b877bcfba876d47e8227b5644c8",
+    "assets/part07/README.md": "11aea56e74e5ab56b09b3b056fa8812f67c04a9b2c4673ef254b87a820b188c1",
     "data/part03/README.md": "aee17a7d1b8c5e7f699d3e7b3720dedebe5bbabdc0165c2c18e37bd5af81bb3c"
   },
   "images": {

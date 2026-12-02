@@ -94,7 +94,7 @@ docker stop ch36-triton ch36-tf ch36-dev
 
 ## 原始文本接口
 
-可选的[本地网关](../../script/part07/gateway.py)统一两种后端的原始文本接口。默认固定512 token桶，便于说明截断和形状边界；这不是短文本最优配置。
+可选的[本地网关](../../script/part07/gateway.py)统一两种后端的原始文本接口。默认按32、128、512 token分桶，保留原始顺序；用--padding-policy fixed512回到旧的统一512策略。两者最多截断到512，不更改有效token。
 
 ```bash
 docker exec ch36-dev python3 script/part07/gateway.py --route bge_fp16
@@ -130,3 +130,15 @@ docker exec ch36-dev /opt/ch36-grpc/bin/python script/part07/check_grpc.py
 ```
 
 HTTP客户端是主线，gRPC客户端补充核验同一输出。TF gRPC采样预构造请求并复用通道；HTTP采样每次编码JSON并创建请求连接，不能把两组耗时差都归因于模型计算或传输协议。实际TF容器未发布宿主机gRPC端口时，可用`--url <容器IP>:8500`在Docker宿主网络内调用；上面的新启动命令同时发布了本机18505端口。
+
+## 优化实验复现
+
+正文新增了FP16、长度分桶、动态合批三条逐步优化路线。分桶不是仅供阅读的伪代码，网关默认执行padding.py的分组与行序恢复。
+
+```bash
+docker exec ch36-dev python3 script/part07/test_padding.py
+docker exec ch36-dev python3 script/part07/optimize_padding.py
+docker exec ch36-dev python3 script/part07/verify_gateway.py --route bge_fp16
+```
+
+对照脚本使用同一批token、同一个FP16 engine，策略交替顺序各测30轮；计时不含分词与计划构建。完整报告见[分桶优化报告](../../outputs/part07/padding-optimization.json)，其中包含实际形状、原始行号、原始耗时和相同输入的精度核验。短文本集合保留六问检索Top-1检查。

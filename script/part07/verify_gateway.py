@@ -1,7 +1,8 @@
 """Check the public text contract against a live backend, including failure cases."""
 import argparse,subprocess,sys,time,json
 import requests,numpy as np
-from common import save
+from common import save, encode_inputs, compare, require_parity
+from check_services import infer
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--route',default='bge_fp16');args=p.parse_args()
@@ -27,8 +28,16 @@ def main():
         r.raise_for_status();data=r.json();vectors=np.asarray(data['embeddings'])
         assert vectors.shape==(2,768) and np.isfinite(vectors).all()
         norm=float(np.max(np.abs(np.linalg.norm(vectors,axis=1)-1)));assert norm<0.001
+        mixed=['短文本', '模型部署与向量检索精度检查。'*5, '保留文档来源和有效token。'*25]
+        r=requests.post(url,json={'texts':mixed,'kind':'passage'},timeout=60)
+        r.raise_for_status(); optimized=r.json()
+        assert optimized['padding_policy']=='buckets'
+        # Independent fixed512 backend call catches token changes and wrong row restoration.
+        parity=compare(infer(args.route,encode_inputs(mixed,512)),np.asarray(optimized['embeddings']))
+        require_parity(parity)
         save('gateway-validation-'+args.route+'.json',{'route':args.route,'invalid_cases_passed':len(invalid)+2,
-             'shape':list(vectors.shape),'max_norm_error':norm,'elapsed_ms':data['elapsed_ms']})
+             'shape':list(vectors.shape),'max_norm_error':norm,'elapsed_ms':data['elapsed_ms'],
+             'padding_policy':'buckets','mixed_bucket_row_order_parity':parity})
         print(args.route,'gateway validation passed',flush=True)
     finally:
         process.terminate()

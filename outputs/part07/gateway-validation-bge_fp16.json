@@ -5,6 +5,12 @@
     2,
     768
   ],
-  "max_norm_error": 0.0003574144036881943,
-  "elapsed_ms": 1542.9163390008398
+  "max_norm_error": 0.00041834456034495204,
+  "elapsed_ms": 1455.755905999979,
+  "padding_policy": "buckets",
+  "mixed_bucket_row_order_parity": {
+    "max_abs_error": 0.0009765625,
+    "min_cosine": 0.9999889135360718,
+    "max_norm_error": 0.00038701295852661133
+  }
 }

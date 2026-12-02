@@ -1,25 +1,12 @@
 {
-  "pages": 362,
-  "rendered_pages": [
-    301,
-    302,
-    308,
-    309,
-    310,
-    312
-  ],
-  "part7_and_8": [
-    [
-      1,
-      "第七部分 扩展应用与探索",
-      299
-    ],
-    [
-      1,
-      "第八部分 学习附录、练习与完整附件",
-      312
-    ]
-  ],
-  "visual_review": "chapter opener, conversion/service tables, batching table, native timing logs and part VIII opener inspected",
-  "hidden_markers_absent": true
+  "pages": 366,
+  "optimization_pages": {
+    "优化先从哪里下手": 307,
+    "优化一：用FP16": 307,
+    "优化二：短文本": 308,
+    "分桶优化的实测对照": 309,
+    "优化三：用动态批处理": 310
+  },
+  "hidden_markers_absent": true,
+  "visual_review": "Optimization workflow and padding comparison pages inspected; table, code and headings legible"
 }
