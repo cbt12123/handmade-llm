@@ -1,0 +1,114 @@
+---
+import { groups, appendices, practice, rawUrl, shortTitle } from '../lib/course.mjs';
+import { repositoryTreeUrl, githubFileUrl } from '../lib/repository.mjs';
+import '../styles/book.css';
+import 'highlight.js/styles/github.css';
+const { title, doc, toc = [] } = Astro.props;
+const sourceUrl = doc ? githubFileUrl(doc.source) : repositoryTreeUrl;
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="完整中文教程：从 Python 与数学基础，到机器学习、大模型部署、Agent 与 NVIDIA 算子实践。" />
+    <title>{title} · 手写与实践</title>
+    <link rel="stylesheet" href="/katex/katex.min.css" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">跳转到正文</a>
+    <header class="topbar" data-pagefind-ignore>
+      <button id="menu-toggle" class="menu-toggle" aria-label="打开章节目录" aria-expanded="false" aria-controls="sidebar">☰</button>
+      <a class="brand" href="/"><span class="brand-icon">∑</span><span>手写与实践<small>从 Python 到大模型</small></span></a>
+      <nav class="top-links" aria-label="主导航">
+        <a class="github-link" href={repositoryTreeUrl} target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看教程仓库">GitHub ↗</a>
+        <a href="/resources/">学习附件</a>
+        <a href="/files/output/pdf/course-complete.pdf">完整 PDF <span>↗</span></a>
+        <button id="search-open" class="search-trigger">搜索教程 <kbd>/</kbd></button>
+      </nav>
+    </header>
+    <div id="menu-backdrop" class="menu-backdrop" hidden></div>
+    <aside id="sidebar" class="sidebar" aria-label="章节目录" data-pagefind-ignore>
+      <a class:list={['nav-home', {active:!doc}]} href="/">教程首页</a>
+      <a class:list={['nav-home', {active:doc?.kind==='overview'}]} href="/overview/">阅读与运行指南</a>
+      {groups.map(g=><section class="nav-group">
+        <div class="nav-group-title"><span>0{g.number}</span>{g.name}</div>
+        {g.guide && <a class:list={['guide-link',{active:doc?.url===g.guide.url}]} href={g.guide.url}>本部分运行指南</a>}
+        {g.chapters.map(c=><a class:list={['chapter-link',{active:doc?.url===c.url}]} href={c.url} aria-current={doc?.url===c.url?'page':undefined}><span>{String(c.number).padStart(2,'0')}</span>{shortTitle(c.title)}</a>)}
+      </section>)}
+      <section class="nav-group"><div class="nav-group-title">第八部分 · 附录与练习</div>
+        {appendices.map(a=><a class:list={['chapter-link',{active:doc?.url===a.url}]} href={a.url}>{shortTitle(a.title)}</a>)}
+        <a class="chapter-link" href={practice.find(p=>p.source.endsWith('README.md')).url}>章节练习与产出验收</a>
+        <a class="chapter-link" href="/resources/">全部代码与学习附件</a>
+      </section>
+      <div class="sidebar-note">七个部分 · 36 章<br/>按自己的节奏，从第一章开始。</div>
+    </aside>
+    <div class="reading-layout">
+      <main id="main" class:list={['main-content',{landing:!doc}]}>
+        {doc && <div class="document-meta" data-pagefind-ignore><span>{doc.number?`第 ${String(doc.number).padStart(2,'0')} 章`:doc.kind==='file'?'学习附件':'阅读指南'}</span><a href={sourceUrl} target="_blank" rel="noopener noreferrer">GitHub 源文档 ↗</a>{doc.kind==='file'&&<a href={rawUrl(doc.source)} download>下载原文件 ↓</a>}</div>}
+        <slot />
+        <footer class="page-footer" data-pagefind-ignore>从 Python 基础到大模型应用与算子开发 <a href={repositoryTreeUrl} target="_blank" rel="noopener noreferrer">GitHub ↗</a></footer>
+      </main>
+      <aside class="page-toc" aria-label="本页目录" data-pagefind-ignore>
+        {toc.length>0&&<><div class="toc-title">本页内容</div>{toc.filter(t=>t.level===2||t.level===3).map(t=><a class:list={{'toc-sub':t.level===3}} href={'#'+t.id}>{t.text}</a>)}</>}
+        <a class="back-top" href="#main">回到顶部 ↑</a>
+      </aside>
+    </div>
+    <dialog id="search-dialog" aria-label="搜索完整教程">
+      <div class="dialog-head"><strong>搜索教程</strong><button id="search-close" aria-label="关闭搜索">✕</button></div>
+      <div id="search"></div><p class="search-hint">输入关键词，查找正文、公式说明、练习和附件。</p>
+    </dialog>
+    <dialog id="image-dialog" aria-label="查看大图"><button id="image-close" aria-label="关闭图片">✕</button><img alt="" /><p></p></dialog>
+    <script>
+      const menu=document.querySelector<HTMLButtonElement>('#menu-toggle')!;
+      const backdrop=document.querySelector<HTMLElement>('#menu-backdrop')!;
+      function closeMenu(){document.body.classList.remove('menu-open');menu.setAttribute('aria-expanded','false');backdrop.hidden=true;}
+      menu.addEventListener('click',()=>{const open=document.body.classList.toggle('menu-open');menu.setAttribute('aria-expanded',String(open));backdrop.hidden=!open;});
+      backdrop.addEventListener('click',closeMenu);
+      document.querySelectorAll('#sidebar a').forEach(a=>a.addEventListener('click',closeMenu));
+      const searchDialog=document.querySelector<HTMLDialogElement>('#search-dialog')!;
+      let searchReady=false;
+      async function openSearch(){
+        searchDialog.showModal();
+        if(!searchReady){
+          searchReady=true;
+          const css=document.createElement('link');css.rel='stylesheet';css.href='/pagefind/pagefind-ui.css';document.head.append(css);
+          const script=document.createElement('script');script.src='/pagefind/pagefind-ui.js';
+          script.onload=()=>{new (window as any).PagefindUI({element:'#search',showSubResults:true,showImages:false,translations:{placeholder:'搜索 Python、梯度、KV 缓存…',zero_results:'没有找到“[SEARCH_TERM]”，可以试试更短的关键词。'}});document.querySelector<HTMLInputElement>('#search input')?.focus();};
+          script.onerror=()=>{searchReady=false;document.querySelector('#search')!.textContent='搜索暂时不可用，请刷新后再试。';};document.head.append(script);
+        }else document.querySelector<HTMLInputElement>('#search input')?.focus();
+      }
+      document.querySelector('#search-open')!.addEventListener('click',openSearch);
+      document.querySelector('#search-close')!.addEventListener('click',()=>searchDialog.close());
+      document.addEventListener('keydown',e=>{const target=e.target as HTMLElement;if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(target.tagName)&&!target.isContentEditable){e.preventDefault();if(!searchDialog.open)openSearch();}if(e.key==='Escape')closeMenu();});
+      for(const pre of document.querySelectorAll<HTMLPreElement>('.prose pre')){
+        const button=document.createElement('button');button.className='copy-code';button.textContent='复制';button.setAttribute('aria-label','复制代码');
+        button.addEventListener('click',async()=>{
+          const code=pre.querySelector('code')?.textContent||'';
+          try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(code);else{const area=document.createElement('textarea');area.value=code;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();if(!document.execCommand('copy'))throw new Error('copy failed');area.remove();}button.textContent='已复制';}catch{button.textContent='请选中复制';}setTimeout(()=>button.textContent='复制',1800);
+        });pre.append(button);
+      }
+      document.querySelectorAll('.prose table').forEach(table=>{const wrapper=document.createElement('div');wrapper.className='table-scroll';table.before(wrapper);wrapper.append(table);});
+      const imageDialog=document.querySelector<HTMLDialogElement>('#image-dialog')!;
+      document.querySelector('#image-close')!.addEventListener('click',()=>imageDialog.close());
+      document.querySelectorAll<HTMLImageElement>('.prose img').forEach(img=>{
+        const figure=document.createElement('figure');const caption=document.createElement('figcaption');caption.textContent=img.alt;img.before(figure);figure.append(img,caption);img.tabIndex=0;img.setAttribute('role','button');img.setAttribute('aria-label',`放大图片：${img.alt}`);
+        const open=()=>{const large=imageDialog.querySelector('img')!;large.src=img.src;large.alt=img.alt;imageDialog.querySelector('p')!.textContent=img.alt;imageDialog.showModal();};img.addEventListener('click',open);img.addEventListener('keydown',e=>{if(e.key==='Enter')open();});
+      });
+      for(const dialog of [searchDialog,imageDialog])dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+      function revealAnchor(){let id='';try{id=decodeURIComponent(location.hash.slice(1));}catch{return;}const target=document.getElementById(id);if(target?.tagName==='DETAILS')(target as HTMLDetailsElement).open=true;const parent=target?.closest('details');if(parent)parent.open=true;}
+      window.addEventListener('hashchange',revealAnchor);revealAnchor();
+      const active=document.querySelector('#sidebar .active');if(active&&matchMedia('(min-width: 851px)').matches)active.scrollIntoView({block:'nearest'});
+      const chapter=/^\/chapter\/\d+\/$/.test(location.pathname);
+      if(chapter){
+        const key='tutorial-progress:'+location.pathname;
+        try{if(!location.hash){const saved=Number(localStorage.getItem(key));if(saved)requestAnimationFrame(()=>window.scrollTo(0,saved));}localStorage.setItem('tutorial-last',JSON.stringify({url:location.pathname,title:document.querySelector('h1')?.textContent}));}catch{}
+        let timer:any;window.addEventListener('scroll',()=>{clearTimeout(timer);timer=setTimeout(()=>{try{localStorage.setItem(key,String(window.scrollY));}catch{}},150);},{passive:true});
+      }
+      const resume=document.querySelector<HTMLAnchorElement>('#resume');if(resume)try{const saved=JSON.parse(localStorage.getItem('tutorial-last')||'null');if(saved&&/^\/chapter\/\d+\/$/.test(saved.url)){resume.href=saved.url;resume.textContent='继续阅读：'+saved.title;resume.hidden=false;}}catch{}
+      const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){document.querySelectorAll('.page-toc a').forEach(a=>a.classList.toggle('current',a.getAttribute('href')==='#'+entry.target.id));}},{rootMargin:'-10% 0px -70% 0px'});
+      document.querySelectorAll('.prose h2,.prose h3').forEach(h=>observer.observe(h));
+    </script>
+  </body>
+</html>

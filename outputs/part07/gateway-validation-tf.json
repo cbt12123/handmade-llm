@@ -1,0 +1,10 @@
+{
+  "route": "tf",
+  "invalid_cases_passed": 10,
+  "shape": [
+    2,
+    768
+  ],
+  "max_norm_error": 2.112877095505894e-08,
+  "elapsed_ms": 2270.9296500001983
+}

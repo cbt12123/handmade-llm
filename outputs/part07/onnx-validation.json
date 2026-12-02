@@ -1,0 +1,64 @@
+{
+  "torch": "2.11.0+cu129",
+  "onnxruntime": "1.20.1",
+  "shape": [
+    12,
+    768
+  ],
+  "onnx_bytes": 406946977,
+  "parity": {
+    "max_abs_error": 6.854534149169922e-07,
+    "min_cosine": 0.9999998807907104,
+    "max_norm_error": 3.5762786865234375e-07
+  },
+  "dynamic_shapes": [
+    {
+      "batch": 1,
+      "length": 8,
+      "max_abs_error": 1.7881393432617188e-07,
+      "min_cosine": 1.0,
+      "max_norm_error": 1.1920928955078125e-07
+    },
+    {
+      "batch": 2,
+      "length": 32,
+      "max_abs_error": 3.8743019104003906e-07,
+      "min_cosine": 1.000000238418579,
+      "max_norm_error": 1.7881393432617188e-07
+    },
+    {
+      "batch": 4,
+      "length": 128,
+      "max_abs_error": 3.5762786865234375e-07,
+      "min_cosine": 1.0000001192092896,
+      "max_norm_error": 1.7881393432617188e-07
+    },
+    {
+      "batch": 1,
+      "length": 512,
+      "max_abs_error": 3.5762786865234375e-07,
+      "min_cosine": 1.0000001192092896,
+      "max_norm_error": 1.7881393432617188e-07
+    }
+  ],
+  "retrieval": {
+    "top1": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "expected": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "accuracy": 1.0,
+    "note": "six hand-written educational probes, not a public retrieval benchmark"
+  }
+}

@@ -1,2 +1,3 @@
 # Keep the attributed upstream dataset byte-for-byte, including whitespace.
 data/part03/SMSSpamCollection -text -diff
+`n# Preserve deployment evidence bytes for the recorded SHA256 manifest.`noutputs/part07/** -text

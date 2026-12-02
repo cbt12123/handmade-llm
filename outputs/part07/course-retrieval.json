@@ -1,0 +1,35 @@
+{
+  "route": "bge_fp16",
+  "query": "生成时为什么要使用KV缓存？",
+  "chunks": 155,
+  "model": "BAAI/bge-base-zh-v1.5",
+  "revision": "f03589ceff5aac7111bd60cfc7d497ca17ecac65",
+  "index_rebuilt": true,
+  "pooling": "CLS",
+  "normalize": true,
+  "sources_sha256": {
+    "第一部分-Python与计算基础/01-Python基础.md": "0203ca2fb3f19c9ad3b980c99fbce97ad4446ce3335cce6571afda2f438c0ebd",
+    "第三部分-机器学习与深度学习/09-模型如何学习与神经网络.md": "24b12d1f07b890979da884fdd3d8fe72a81b7cf934c2f113457c9f8991908017",
+    "第三部分-机器学习与深度学习/13-注意力与Transformer.md": "cc8b835517017b4b9156738c23ba4d37c7d8f94fa3f562273ae2f070ef1b3ff6",
+    "第四部分-大模型与部署/16-生成策略与KV缓存.md": "8fbc9160156fa1348dd7661fc2bdcfff3c50366af13383d01a0b590e3bc93add",
+    "第六部分-NVIDIA算子开发/29-第一个CUDA程序与数据布局.md": "12915702a6c9434bffac61160cc444c17df76fe37579b32dfe691f51bea70d9b"
+  },
+  "scope": "chapters 01,09,13,16,29; paragraph chunks, max 500 chars, 100-char overlap",
+  "top3": [
+    {
+      "score": 0.5089679956436157,
+      "source": "第三部分-机器学习与深度学习/13-注意力与Transformer.md",
+      "text": "交叉注意力中，Q来自当前目标序列，K与V来自源序列或另一信息源，因此查询长度与被读取长度可以不同。生成模型的KV cache缓存过去Key/Value以减少重复计算，后面部署部分再讲。"
+    },
+    {
+      "score": 0.5082271695137024,
+      "source": "第四部分-大模型与部署/16-生成策略与KV缓存.md",
+      "text": "它避免重复计算旧位置的投影、前馈网络等，并复用旧KV。但新Query仍读取越来越长的历史。因此缓存不会让任意长上下文的每一步都具有相同成本，也不会消除注意力对历史数据的访问。"
+    },
+    {
+      "score": 0.4698314666748047,
+      "source": "第四部分-大模型与部署/16-生成策略与KV缓存.md",
+      "text": "**Prefill**处理完整输入提示，生成各层初始KV Cache，并计算第一个新增token的分布。**Decode**通常每次只输入一个新token，用旧缓存产生下一项。"
+    }
+  ]
+}

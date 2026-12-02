@@ -1,0 +1,99 @@
+{
+  "recorded_at": "2026-12-02T10:34:46.916147+08:00",
+  "gpu_csv_columns": [
+    "name",
+    "driver_version",
+    "memory.total",
+    "memory.used",
+    "utilization.gpu"
+  ],
+  "gpu_csv": "NVIDIA GeForce RTX 4060 Ti, 591.86, 16380 MiB, 13205 MiB, 41 %",
+  "gpu_shared": true,
+  "wsl_kernel": "6.6.114.1-microsoft-standard-WSL2",
+  "docker": "29.4.3",
+  "conversion_environment": {
+    "python": "3.12.13 (main, May  4 2026, 09:06:49) [GCC 13.3.0]",
+    "torch": "2.11.0+cu129",
+    "transformers": "4.44.2",
+    "tensorflow-cpu": "2.16.2",
+    "tf-keras": "2.16.0",
+    "onnx": "1.17.0",
+    "onnxruntime": "1.20.1",
+    "numpy": "1.26.4",
+    "protobuf": "4.25.9",
+    "tensorflow-serving-api": "2.15.1"
+  },
+  "runtime_images": [
+    {
+      "name": "nvcr.io/nvidia/tritonserver:25.08-py3",
+      "id": "sha256:a02e2d63e7a4885f318e0a0aee1f28c046e27c48a09c710c2b210707ed1df663",
+      "size_bytes": 7449678996
+    },
+    {
+      "name": "tensorflow/serving:2.15.1-gpu",
+      "id": "sha256:a2350f5aa944a4624407b4e1a3ad6b7cfa72f6ae8a20417baba25a264df1c9eb",
+      "size_bytes": 3748453037
+    },
+    {
+      "name": "ch36-trt-build:local",
+      "id": "sha256:f2f0311cafa9556dee11255f9b45b187d3467d50be46582282839f86cdc39e4c",
+      "size_bytes": 7452286318
+    }
+  ],
+  "triton_grpc_client_environment": {
+    "tritonclient": "2.60.0",
+    "protobuf": "5.29.6",
+    "grpcio": "1.67.1"
+  },
+  "native_tensorrt_package": "libnvinfer10\t10.13.2.6-1+cuda13.0",
+  "official_runtime_manifests": [
+    {
+      "name": "nvcr.io/nvidia/tritonserver:25.08-py3",
+      "manifest_digest": "sha256:a02e2d63e7a4885f318e0a0aee1f28c046e27c48a09c710c2b210707ed1df663"
+    },
+    {
+      "name": "docker.io/tensorflow/serving:2.15.1-gpu",
+      "manifest_digest": "sha256:a2350f5aa944a4624407b4e1a3ad6b7cfa72f6ae8a20417baba25a264df1c9eb"
+    }
+  ],
+  "triton_server": {
+    "name": "triton",
+    "version": "2.60.0",
+    "extensions": [
+      "classification",
+      "sequence",
+      "model_repository",
+      "model_repository(unload_dependents)",
+      "schedule_policy",
+      "model_configuration",
+      "system_shared_memory",
+      "cuda_shared_memory",
+      "binary_tensor_data",
+      "parameters",
+      "statistics",
+      "trace",
+      "logging"
+    ]
+  },
+  "triton_models_ready": {
+    "bge_fp32": true,
+    "bge_fp16": true
+  },
+  "tf_status": {
+    "model_version_status": [
+      {
+        "version": "1",
+        "state": "AVAILABLE",
+        "status": {
+          "error_code": "OK",
+          "error_message": ""
+        }
+      }
+    ]
+  },
+  "tf_gpu_confirmed": true,
+  "tf_device_evidence": "2026-12-02 02:12:15.730670: I external/org_tensorflow/tensorflow/core/common_runtime/gpu/gpu_device.cc:1929] Created device /job:localhost/replica:0/task:0/device:GPU:0 with 3275 MB memory:  -> device: 0, name: NVIDIA GeForce RTX 4060 Ti, pci bus id: 0000:01:00.0, compute capability: 8.9",
+  "tf_memory_fraction": 0.2,
+  "tf_grpc_access": "Docker bridge IP:8500; client --url override",
+  "note": "Shared GPU and educational probes; benchmark timing boundaries differ by tool."
+}

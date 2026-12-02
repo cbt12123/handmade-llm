@@ -1,0 +1,19 @@
+{
+  "name": "handmade-llm-tutorial-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --host 0.0.0.0",
+    "build": "astro build && pagefind --site dist && node scripts/check-links.mjs",
+    "preview": "astro preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "astro": "^6.0.0",
+    "markdown-it": "^14.1.0",
+    "katex": "^0.16.22",
+    "highlight.js": "^11.11.1",
+    "github-slugger": "^2.0.0",
+    "pagefind": "^1.4.0"
+  }
+}

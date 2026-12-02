@@ -1,0 +1,108 @@
+<convolution-demo class="conv-demo" id="convolution-playground">
+  <div class="conv-heading"><span class="conv-tag">交互实验</span><h3>让卷积核走一遍输入</h3></div>
+  <p>先看一格怎样算出来，再看同一组权重怎样滑过整张图。上面的手算使用 4×4 输入与 2×2 核，这里换成单通道 5×5 输入与 3×3 核，计算规则相同。深度学习中通常不翻转卷积核，严格说是互相关。没有加入 ReLU。</p>
+  <noscript><p>启用 JavaScript 后可操作此演示；本章下方的公式、静态图和 NumPy 示例仍可直接阅读。</p></noscript>
+  <div class="conv-settings">
+    <label>输入示例<select data-setting="preset"><option value="edge">竖直边缘</option><option value="numbers">每行 1～5</option></select></label>
+    <label>卷积核<select data-setting="kernel"><option value="edge">竖直边缘检测</option><option value="identity">保留中心值</option><option value="sum">窗口求和</option></select></label>
+    <label>步幅 S<select data-setting="stride"><option value="1">1</option><option value="2">2</option></select></label>
+    <label>零填充 P<select data-setting="padding"><option value="0">0（不填充）</option><option value="1">1（补一圈 0）</option></select></label>
+    <label>偏置 b<input data-setting="bias" type="number" min="-9" max="9" step="1" value="0" /></label>
+  </div>
+  <p class="conv-edit-hint">点击输入或卷积核中的数值可修改（整数 −9～9）。修改后从第一格重新计算；浅色虚线格是补入的 0。</p>
+  <div class="conv-panels">
+    <section><h4>输入 <span data-label="input-shape">5×5</span></h4><div class="conv-grid" data-grid="input" aria-label="可编辑的输入矩阵"></div></section>
+    <section><h4>共享卷积核 <span>3×3</span></h4><div class="conv-grid" data-grid="kernel" aria-label="可编辑的卷积核"></div></section>
+    <section><h4>输出特征图 <span data-label="output-shape">3×3</span></h4><div class="conv-grid" data-grid="output" aria-label="输出特征图"></div></section>
+  </div>
+  <div class="conv-legend"><span><i class="conv-window-key"></i>当前窗口</span><span><i class="conv-pair-key"></i>当前相乘的一对</span><span>· 尚未计算　✓ 已完成</span></div>
+  <div class="conv-controls">
+    <button type="button" data-action="play">播放</button><button type="button" data-action="step">单步：算下一项</button><button type="button" data-action="reset">重置计算</button>
+    <label>速度<select data-setting="speed"><option value="1100">慢</option><option value="650" selected>中</option><option value="250">快</option></select></label>
+  </div>
+  <p class="conv-progress" role="status" aria-live="polite" data-label="progress">准备计算第 1 格。</p>
+  <div class="conv-calculation"><strong data-label="position">当前输出位置</strong><div data-label="formula" class="conv-expression"></div><p data-label="sum"></p></div>
+  <p class="conv-shape" data-label="shape"></p>
+  <p class="conv-footnote">下标从 0 开始。播放按行从左到右移动；同一组卷积核始终复用。这里的核是人为设置的示例，实际训练会学习这些权重。</p>
+</convolution-demo>
+
+<script>
+  import { makeState, advance, outputSize, termsAt, valueAt } from '../lib/convolution.mjs';
+  class ConvolutionDemo extends HTMLElement {
+    connectedCallback(){
+      if(this.dataset.ready)return;this.dataset.ready='true';
+      const state=makeState();let timer:ReturnType<typeof setInterval>|undefined;
+      const el=(name:string)=>this.querySelector<HTMLElement>(`[data-label="${name}"]`)!;
+      const grid=(name:string)=>this.querySelector<HTMLElement>(`[data-grid="${name}"]`)!;
+      const field=(name:string)=>this.querySelector<HTMLInputElement|HTMLSelectElement>(`[data-setting="${name}"]`)!;
+      const play=this.querySelector<HTMLButtonElement>('[data-action="play"]')!;
+      const step=this.querySelector<HTMLButtonElement>('[data-action="step"]')!;
+      const stop=()=>{clearInterval(timer);timer=undefined;play.textContent=state.done?'重新播放':'播放';};
+      const restart=()=>{stop();state.position=0;state.phase=0;state.done=false;render();};
+      const buildGrids=()=>{
+        const p=state.padding,n=5+2*p,o=outputSize(state);
+        grid('input').style.setProperty('--cols',String(n));grid('kernel').style.setProperty('--cols','3');grid('output').style.setProperty('--cols',String(o));
+        grid('input').innerHTML=Array.from({length:n*n},(_,i)=>{const r=Math.floor(i/n)-p,c=i%n-p;return r<0||r>=5||c<0||c>=5?`<span class="conv-cell conv-padding" data-r="${r}" data-c="${c}">0</span>`:`<input class="conv-cell" type="number" min="-9" max="9" step="1" value="${state.input[r*5+c]}" data-edit="input" data-index="${r*5+c}" data-r="${r}" data-c="${c}" aria-label="输入第 ${r+1} 行第 ${c+1} 列" />`;}).join('');
+        grid('kernel').innerHTML=state.kernel.map((v:number,i:number)=>`<input class="conv-cell" type="number" min="-9" max="9" step="1" value="${v}" data-edit="kernel" data-index="${i}" aria-label="卷积核第 ${Math.floor(i/3)+1} 行第 ${i%3+1} 列" />`).join('');
+        grid('output').innerHTML=Array.from({length:o*o},(_,i)=>`<span class="conv-cell conv-output" data-output="${i}">·</span>`).join('');
+      };
+      const render=()=>{
+        const o=outputSize(state),r=Math.floor(state.position/o),c=state.position%o;
+        const terms=termsAt(state,state.position),finished=state.phase===10;
+        const pair=state.phase<9?state.phase:-1;
+        grid('input').querySelectorAll<HTMLElement>('.conv-cell').forEach(cell=>{
+          const u=Number(cell.dataset.r)-(r*state.stride-state.padding),v=Number(cell.dataset.c)-(c*state.stride-state.padding);
+          cell.classList.toggle('conv-window',u>=0&&u<3&&v>=0&&v<3);
+          cell.classList.toggle('conv-pair',u>=0&&u<3&&v>=0&&v<3&&u*3+v===pair);
+        });
+        grid('kernel').querySelectorAll('.conv-cell').forEach((cell,i)=>cell.classList.toggle('conv-pair',i===pair));
+        grid('output').querySelectorAll<HTMLElement>('[data-output]').forEach((cell,i)=>{
+          const ready=i<state.position||(i===state.position&&finished);
+          cell.textContent=ready?String(valueAt(state,i)):'·';cell.classList.toggle('conv-current',i===state.position);cell.classList.toggle('conv-computed',ready);cell.setAttribute('aria-label',`输出第 ${Math.floor(i/o)+1} 行第 ${i%o+1} 列：${ready?valueAt(state,i):'尚未计算'}`);
+        });
+        el('input-shape').textContent=state.padding?'5×5 → 7×7（补零后）':'5×5';el('output-shape').textContent=`${o}×${o}`;
+        el('position').textContent=`y[${r}, ${c}]：${finished?'本格完成 ✓':state.phase===9?'加上偏置':'对应位置相乘'}`;
+        const signed=(n:number)=>n<0?`(${n})`:String(n);
+        el('formula').innerHTML=terms.map((t:any,i:number)=>`<span class="conv-term ${i<state.phase?'conv-term-done':''} ${i===pair?'conv-term-active':''}">${signed(t.x)} × ${signed(t.k)}${i<state.phase?' = '+signed(t.product):''}</span>`).join('<span class="conv-plus">+</span>')+`<span class="conv-plus">+</span><span class="conv-term ${state.phase===9?'conv-term-active':''}">偏置 ${signed(state.bias)}</span>`;
+        const sum=terms.slice(0,Math.min(state.phase,9)).reduce((a:number,t:any)=>a+t.product,0);
+        el('sum').textContent=finished?`9 项乘积之和 ${sum} + 偏置 ${signed(state.bias)} = ${valueAt(state,state.position)}，填入输出。`:`已完成 ${Math.min(state.phase,9)}/9 项乘法，当前乘积之和为 ${sum}${state.phase===9?'；下一步加偏置。':'；黄色格是下一项。'}`;
+        el('shape').textContent=`输出每条边 = ⌊(5 + 2×${state.padding} − 3) / ${state.stride}⌋ + 1 = ${o}，因此输出为 ${o}×${o}。⌊ ⌋ 表示向下取整。`;
+        el('progress').textContent=state.done?`全部完成：${o*o} 格输出均已计算。`:`第 ${state.position+1}/${o*o} 格${finished?'已完成；下一步移动窗口。':`，本格第 ${state.phase+1}/10 步`}`;
+        step.disabled=state.done;step.textContent=finished&&!state.done?'单步：移动窗口':state.phase===9?'单步：加偏置':'单步：算下一项';play.textContent=timer?'暂停':state.done?'重新播放':'播放';
+      };
+      const tick=()=>{advance(state);if(state.done)stop();render();};
+      const start=()=>{if(state.done)restart();timer=setInterval(tick,Number(field('speed').value));render();};
+      this.addEventListener('click',e=>{const action=(e.target as HTMLElement).closest<HTMLElement>('[data-action]')?.dataset.action;if(action==='play'){if(timer){stop();render();}else start();}if(action==='step'){stop();tick();}if(action==='reset')restart();});
+      this.addEventListener('focusin',e=>{if((e.target as HTMLElement).hasAttribute('data-edit')){stop();render();}});
+      this.addEventListener('change',e=>{
+        const target=e.target as HTMLInputElement;
+        if(target.dataset.edit||target.dataset.setting==='bias'){
+          const raw=Number(target.value),valid=target.value.trim()!==''&&Number.isFinite(raw)&&Number.isInteger(raw)&&raw>=-9&&raw<=9;
+          if(!valid){target.value=target.dataset.edit?String(state[target.dataset.edit as 'input'|'kernel'][Number(target.dataset.index)]):String(state.bias);stop();render();el('progress').textContent='请输入 −9～9 之间的整数，已保留原值。';return;}
+          if(target.dataset.edit)state[target.dataset.edit as 'input'|'kernel'][Number(target.dataset.index)]=raw;else state.bias=raw;
+          restart();return;
+        }
+        const setting=target.dataset.setting;
+        if(setting==='speed'){if(timer){stop();start();}return;}
+        if(setting==='stride'||setting==='padding')state[setting]=Number(target.value);
+        if(setting==='preset')state.input=target.value==='numbers'?Array.from({length:25},(_,i)=>i%5+1):Array.from({length:25},(_,i)=>i%5<2?0:1);
+        if(setting==='kernel')state.kernel=target.value==='identity'?[0,0,0,0,1,0,0,0,0]:target.value==='sum'?Array(9).fill(1):[1,0,-1,1,0,-1,1,0,-1];
+        stop();buildGrids();restart();
+      });
+      const visibility=()=>{if(document.hidden){stop();render();}};document.addEventListener('visibilitychange',visibility);
+      this.cleanup=()=>{stop();document.removeEventListener('visibilitychange',visibility);};
+      buildGrids();render();
+    }
+    cleanup?:()=>void;
+    disconnectedCallback(){this.cleanup?.();}
+  }
+  if(!customElements.get('convolution-demo'))customElements.define('convolution-demo',ConvolutionDemo);
+</script>
+
+<style is:global>
+  .conv-demo{display:block;border:1px solid #cfdfd0;border-radius:12px;background:#f4f8ef;padding:24px;margin:32px 0;color:#294331;font-size:14px;line-height:1.8;min-width:0;scroll-margin-top:95px}
+  .conv-heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.conv-tag{font-size:10px;color:#47754a;border:1px solid #c5d7ba;border-radius:4px;padding:2px 7px;letter-spacing:.08em}.conv-demo h3{margin:0!important;font-size:20px!important}.conv-demo p{margin:12px 0}.conv-settings{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}.conv-demo label{font-size:11px;display:flex;flex-direction:column;gap:4px}.conv-demo select,.conv-settings input{border:1px solid #cad8c1;border-radius:5px;background:#fff;color:#365b39;padding:7px;font:inherit;max-width:100%}.conv-settings input{width:70px}.conv-edit-hint,.conv-footnote,.conv-legend{font-size:11px;color:#70836a}.conv-panels{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:18px;margin:20px 0}.conv-panels section{min-width:0}.conv-panels h4{font-size:12px;margin:0 0 10px;line-height:1.7}.conv-panels h4 span{display:block;font-size:10px;color:#829078;font-weight:400}.conv-grid{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(0,1fr));gap:3px;max-width:270px}.conv-cell{width:100%;min-width:0;aspect-ratio:1;display:flex;align-items:center;justify-content:center;text-align:center;border:1px solid #d8e2d1;border-radius:4px;background:#fff;color:#45603b;font-size:clamp(10px,1.1vw,13px);font-family:Consolas,monospace;padding:0;appearance:textfield;-moz-appearance:textfield;transition:background-color .15s,border-color .15s}.conv-cell::-webkit-inner-spin-button,.conv-cell::-webkit-outer-spin-button{appearance:none;margin:0}.conv-padding{border-style:dashed;background:#edf2e6;color:#9aa88d}.conv-cell.conv-window{background:#dcebd7;border-color:#9dbb8c}.conv-cell.conv-pair{background:#ffe7aa;border-color:#bd8c28;box-shadow:inset 0 0 0 1px #bd8c28}.conv-output{background:#edf2e7;color:#7e9072}.conv-computed{background:#e1edda;color:#365f35}.conv-cell.conv-current{border:2px solid #2a7654}.conv-legend{display:flex;flex-wrap:wrap;gap:14px}.conv-legend i{width:10px;height:10px;display:inline-block;margin-right:5px;border:1px solid #9dbb8c;border-radius:2px}.conv-window-key{background:#dcebd7}.conv-pair-key{background:#ffe7aa}.conv-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:20px}.conv-controls button{border:1px solid #b8cfac;border-radius:6px;background:white;color:#3f6740;font-size:12px;padding:9px 12px;min-height:40px}.conv-controls button[data-action=play]{background:#246b50;border-color:#246b50;color:white;min-width:70px}.conv-controls button:disabled{opacity:.45;cursor:default}.conv-controls label{margin-left:auto;flex-direction:row;align-items:center}.conv-progress{font-size:12px;min-height:24px;font-weight:600}.conv-calculation{background:#fff;border:1px solid #dbe5d2;border-radius:8px;padding:16px}.conv-calculation strong{font-size:12px}.conv-expression{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:12px;line-height:2;font-family:Consolas,monospace;font-size:12px}.conv-term{padding:2px 5px;border:1px solid transparent;border-radius:4px;white-space:nowrap}.conv-term-done{color:#2e7046;background:#eaf3e5}.conv-term-active{border-color:#d4ad50;background:#fff1cb}.conv-plus{color:#99a58c}.conv-calculation p,.conv-shape{font-size:12px}.conv-shape{overflow-wrap:anywhere}.conv-demo input:focus-visible{outline:3px solid #7fbba5;outline-offset:1px}
+  @media(max-width:550px){.conv-demo{padding:16px}.conv-panels{grid-template-columns:1fr 1fr;gap:16px}.conv-panels section:first-child{grid-column:1/-1}.conv-panels section:first-child .conv-grid{max-width:265px}.conv-panels .conv-grid{max-width:180px}.conv-cell{font-size:13px}.conv-controls label{margin-left:0}.conv-settings{gap:10px}.conv-demo h3{font-size:18px!important}}
+  @media(prefers-reduced-motion:reduce){.conv-cell{transition:none}}
+  @media print{.conv-demo{display:none}}
+</style>

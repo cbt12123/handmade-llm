@@ -1,0 +1,22 @@
+---
+import Book from '../layouts/Book.astro';
+import { repositoryTreeUrl } from '../lib/repository.mjs';
+import { groups, appendices, practice, shortTitle } from '../lib/course.mjs';
+import { demos } from '../lib/demo-catalog.mjs';
+const labs=[{chapter:11,id:'convolution-playground',title:'卷积：逐项相乘与窗口移动'},...demos].sort((a,b)=>a.chapter-b.chapter);
+---
+<Book title="从 Python 开始，走到大模型实践">
+  <div class="hero" data-pagefind-body>
+    <div class="eyebrow">开放教程 / 从基础到实践</div>
+    <h1>从 Python 开始，<br/>走到大模型实践。</h1>
+    <p>从变量、函数与数学基础学起，逐步理解机器学习，部署大模型，再动手编写 Agent 与 NVIDIA 算子。完整正文、练习与代码，都在这里。</p>
+    <div class="hero-actions"><a class="primary-button" href="/chapter/01/">从第一章开始 <span>→</span></a><a class="secondary-button" href="/appendix/02/">选择学习路线</a><a class="secondary-button" href={repositoryTreeUrl} target="_blank" rel="noopener noreferrer">GitHub 源码 ↗</a></div>
+    <a id="resume" class="resume" hidden></a>
+    <div class="course-stats"><span><b>07</b> 个学习部分</span><span><b>36</b> 章完整正文</span><span><b>70</b> 道章节练习</span></div>
+  </div>
+  <section class="course-map"><div class="section-heading"><h2>沿着这条路线学习</h2><span>基础 → 模型 → 工程实践</span></div>
+    <div class="part-grid">{groups.map(g=><section class="part-card"><div class="part-number">PART 0{g.number}<span>{g.chapters.length} 章</span></div><h3><a href={g.chapters[0].url}>{g.name}</a></h3><p>{g.brief}</p><div class="card-chapters">{g.chapters.map(c=><a href={c.url}><span>{String(c.number).padStart(2,'0')}</span>{shortTitle(c.title)}</a>)}</div>{g.guide&&<a class="card-guide" href={g.guide.url}>环境与运行指南 ↗</a>}</section>)}</div>
+  </section>
+  <section class="learning-labs" id="learning-labs"><div class="section-heading"><h2>边读边动手</h2><span>10 个原理交互实验</span></div><p>修改参数、单步计算，观察结果怎样变化。实验嵌在对应章节中，默认暂停，点击后开始。</p><div class="lab-grid">{labs.map(d=><a href={`/chapter/${String(d.chapter).padStart(2,'0')}/#${d.id}`}><span>第 {d.chapter} 章</span>{d.title}<b>→</b></a>)}</div></section>
+  <section class="reading-note"><div><div class="eyebrow">不必一次读完</div><h2>遇到陌生内容，随时补读。</h2><p>前四部分构成主线。大模型之后，Agent 与算子开发可以分别学习。第一部分用短练习检查理解，后续章节通过实验和实际产出验证学习结果。</p></div><div class="support-links">{appendices.map(a=><a href={a.url}>{shortTitle(a.title)}<span>↗</span></a>)}<a href={practice.find(p=>p.source.endsWith('README.md')).url}>章节练习与产出验收<span>↗</span></a></div></section>
+</Book>

@@ -1,0 +1,15 @@
+{
+  "service-validation.json": "d66f90d27726a65e531b422f4c0bdc27eff8b51d6244028c5bd726d9a4415c66",
+  "batching-baseline.json": "3db9d0acec9128b5424fa597f0ab49b1786d458e8b82460559d980acc4d217aa",
+  "batching-dynamic.json": "9793e18e2a70e6760c02e05af7a00f37721570dac13c1c19a39185b2797f7b7c",
+  "course-retrieval.json": "20db277b0d85cd7312f64a368f7454fe835bd06b5b5d8ad9a320b4414a104ebe",
+  "environment.json": "91894fc8521949eb8ac76d0415c98992d89103763135d1461e299c28b5ababe0",
+  "batching-auto-default.json": "14cc2f8f6f17e67dd631d3e225dde11ed1a7389b25d0a342fc5e9e262a842b11",
+  "bge_fp32-build.json": "23eccd410da8eb67aaf78f13c37f0d5620144eacb1f09289e338c8e162a0916d",
+  "bge_fp16-build.json": "2f83876a81507f1730ada3f2c88d6dd2b12213ac263f480d1e1d713f702b46ad",
+  "trtexec-fp32.txt": "3beeff4ae61f62889d05974aff245af939de89427a5222c1b3621a49837b75dd",
+  "trtexec-fp16.txt": "a9e89f560b808ca325a8e630cff7058a41880b049b1dff765b05af4b0f198ae7",
+  "grpc-validation.json": "cf404dd7d4d44cdecf7441bcd1077e4405037c13a8f82b61a886f40fdae59577",
+  "tf-grpc-validation.json": "1eafe4c726d53ed132878624c294f6c085921f472f731bfb1c5e7ae99ad85aec",
+  "model-manifest.json": "fc35c2d716c78206b66e1ca851c1b7536f60fedda1a67ec72931502541f520a3"
+}

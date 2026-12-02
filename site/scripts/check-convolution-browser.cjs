@@ -1,0 +1,53 @@
+const fs=require('node:fs');
+const {chromium}=require(process.env.TUTORIAL_PLAYWRIGHT_MODULE||'playwright');
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.TUTORIAL_BROWSER_PATH});
+  const page=await browser.newPage({viewport:{width:1440,height:1100}});const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+  const base=process.env.TUTORIAL_SITE_URL||'http://127.0.0.1:4321';
+  await page.goto(base+'/chapter/11/#convolution-playground');
+  const demo=page.locator('convolution-demo');await page.waitForSelector('convolution-demo[data-ready="true"]');
+  const assert=(condition,label)=>{if(!condition)throw Error(label);};
+  const text=name=>demo.locator(`[data-label="${name}"]`).textContent();
+  const step=demo.locator('[data-action="step"]');
+  assert((await demo.locator('[data-output]').count())===9,'initial 3x3 output');
+  assert((await demo.locator('.conv-computed').count())===0,'paused initially');
+  await step.click();assert((await text('sum')).includes('1/9'),'one multiplication per step');
+  for(let i=1;i<10;i++)await step.click();
+  assert(await demo.locator('[data-output="0"]').textContent()==='-3','known edge result');
+  await step.click();assert((await text('position')).includes('y[0, 1]'),'move only after output committed');
+  await demo.locator('[data-setting="padding"]').selectOption('1');assert(await demo.locator('[data-output]').count()===25,'padding output 5x5');
+  assert(await demo.locator('.conv-padding').count()===24,'24 padded zeros');
+  await demo.locator('[data-setting="stride"]').selectOption('2');assert(await demo.locator('[data-output]').count()===9,'padded stride 2 output');
+  const pixel=demo.locator('[data-edit="input"][data-index="0"]');await pixel.fill('-4');await pixel.press('Tab');
+  assert(await pixel.inputValue()==='-4','editable input');
+  await pixel.fill('99');await pixel.press('Tab');assert(await pixel.inputValue()==='-4','invalid edit retains valid input');
+  await demo.locator('[data-edit="kernel"][data-index="0"]').fill('2');await demo.locator('[data-setting="bias"]').click();
+  await demo.locator('[data-setting="bias"]').fill('-2');await demo.locator('[data-setting="speed"]').selectOption('250');
+  await demo.locator('[data-setting="padding"]').selectOption('0');
+  await demo.locator('[data-action="play"]').click();await page.waitForTimeout(600);await demo.locator('[data-action="play"]').click();
+  const stopped=await text('progress');await page.waitForTimeout(400);assert(await text('progress')===stopped,'pause stops timer');
+  await demo.locator('[data-action="reset"]').click();assert(await demo.locator('.conv-computed').count()===0,'reset clears outputs');
+  for(const width of [1440,390,320]){
+    await page.setViewportSize({width,height:1100});await page.waitForTimeout(250);await demo.scrollIntoViewIfNeeded();
+    assert(!await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),'no overflow at '+width);
+    await demo.screenshot({path:`qa/convolution-${width}.png`});
+  }
+  await demo.locator('[data-action="play"]').click();
+  await page.waitForFunction(()=>document.querySelector('convolution-demo [data-label="progress"]').textContent.includes('全部完成'),{},{timeout:20000});
+  const outputs=await demo.locator('[data-output]').allTextContents();
+  const expected=await demo.evaluate(root=>{
+    const input=[...root.querySelectorAll('[data-edit="input"]')].map(i=>Number(i.value));
+    const kernel=[...root.querySelectorAll('[data-edit="kernel"]')].map(i=>Number(i.value));
+    const bias=Number(root.querySelector('[data-setting="bias"]').value);const values=[];
+    for(let r=0;r<3;r+=2)for(let c=0;c<3;c+=2){let sum=bias;for(let u=0;u<3;u++)for(let v=0;v<3;v++)sum+=input[(r+u)*5+c+v]*kernel[u*3+v];values.push(String(sum));}return values;
+  });
+  assert(JSON.stringify(outputs)===JSON.stringify(expected),'full playback matches independent computation');
+  assert(await step.isDisabled(),'completion disables single step');
+  await demo.locator('[data-action="play"]').click();await page.waitForTimeout(100);await demo.locator('[data-action="play"]').click();assert(await demo.locator('.conv-computed').count()===0,'replay resets outputs');
+  await demo.locator('[data-setting="kernel"]').selectOption('identity');await demo.locator('[data-setting="preset"]').selectOption('numbers');
+  assert(await demo.locator('[data-edit="input"][data-index="4"]').inputValue()==='5','input preset');
+  assert(await demo.locator('[data-edit="kernel"][data-index="4"]').inputValue()==='1','kernel preset');
+  assert(errors.length===0,'no JavaScript errors');
+  const report={base,outputs,expected,viewports:[1440,390,320],checks:'single-step, window movement, padding, stride, editing, invalid input, bias, play/pause, reset, completion, replay, presets, responsive layout',errors};
+  fs.writeFileSync('qa/convolution-browser.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));await browser.close();
+})().catch(e=>{console.error(e);process.exit(1);});

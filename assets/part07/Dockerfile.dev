@@ -1,0 +1,7 @@
+FROM python:3.12-slim
+WORKDIR /workspace
+RUN pip install --no-cache-dir torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu
+RUN pip install --no-cache-dir transformers==4.44.2 onnx==1.17.0 onnxruntime==1.20.1 numpy==1.26.4 tensorflow-cpu==2.16.2 requests \
+    && pip install --no-cache-dir tf-keras==2.16.0 tensorflow-serving-api==2.15.1 --no-deps
+ENV TF_USE_LEGACY_KERAS=1
+CMD ["sleep", "infinity"]

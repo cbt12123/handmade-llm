@@ -1,0 +1,111 @@
+&&&& RUNNING TensorRT.trtexec [TensorRT v101302] [b6] # /usr/src/tensorrt/bin/trtexec --loadEngine=/workspace/outputs/part07/build/triton_models/bge_fp32/1/model.plan --shapes=input_ids:8x128,attention_mask:8x128,token_type_ids:8x128 --loadInputs=input_ids:/workspace/outputs/part07/build/input-8-128-input_ids.bin,attention_mask:/workspace/outputs/part07/build/input-8-128-attention_mask.bin,token_type_ids:/workspace/outputs/part07/build/input-8-128-token_type_ids.bin --warmUp=200 --duration=0 --iterations=30 --exportTimes=/workspace/outputs/part07/trtexec-fp32-times.json
+[12/02/2026-02:22:47] [I] TF32 is enabled by default. Add --noTF32 flag to further improve accuracy with some performance cost.
+[12/02/2026-02:22:47] [I] === Model Options ===
+[12/02/2026-02:22:47] [I] Format: *
+[12/02/2026-02:22:47] [I] Model: 
+[12/02/2026-02:22:47] [I] Output:
+[12/02/2026-02:22:47] [I] 
+[12/02/2026-02:22:47] [I] === System Options ===
+[12/02/2026-02:22:47] [I] Device: 0
+[12/02/2026-02:22:47] [I] DLACore: 
+[12/02/2026-02:22:47] [I] Plugins:
+[12/02/2026-02:22:47] [I] setPluginsToSerialize:
+[12/02/2026-02:22:47] [I] dynamicPlugins:
+[12/02/2026-02:22:47] [I] ignoreParsedPluginLibs: 0
+[12/02/2026-02:22:47] [I] 
+[12/02/2026-02:22:47] [I] === Inference Options ===
+[12/02/2026-02:22:47] [I] Batch: Explicit
+[12/02/2026-02:22:47] [I] Input inference shape : token_type_ids=8x128
+[12/02/2026-02:22:47] [I] Input inference shape : attention_mask=8x128
+[12/02/2026-02:22:47] [I] Input inference shape : input_ids=8x128
+[12/02/2026-02:22:47] [I] Iterations: 30
+[12/02/2026-02:22:47] [I] Duration: 0s (+ 200ms warm up)
+[12/02/2026-02:22:47] [I] Sleep time: 0ms
+[12/02/2026-02:22:47] [I] Idle time: 0ms
+[12/02/2026-02:22:47] [I] Inference Streams: 1
+[12/02/2026-02:22:47] [I] ExposeDMA: Disabled
+[12/02/2026-02:22:47] [I] Data transfers: Enabled
+[12/02/2026-02:22:47] [I] Spin-wait: Disabled
+[12/02/2026-02:22:47] [I] Multithreading: Disabled
+[12/02/2026-02:22:47] [I] CUDA Graph: Disabled
+[12/02/2026-02:22:47] [I] Separate profiling: Disabled
+[12/02/2026-02:22:47] [I] Time Deserialize: Disabled
+[12/02/2026-02:22:47] [I] Time Refit: Disabled
+[12/02/2026-02:22:47] [I] NVTX verbosity: 0
+[12/02/2026-02:22:47] [I] Persistent Cache Ratio: 0
+[12/02/2026-02:22:47] [I] Optimization Profile Index: 0
+[12/02/2026-02:22:47] [I] Weight Streaming Budget: 100.000000%
+[12/02/2026-02:22:47] [I] Inputs:
+[12/02/2026-02:22:47] [I] token_type_ids<-/workspace/outputs/part07/build/input-8-128-token_type_ids.bin
+[12/02/2026-02:22:47] [I] attention_mask<-/workspace/outputs/part07/build/input-8-128-attention_mask.bin
+[12/02/2026-02:22:47] [I] input_ids<-/workspace/outputs/part07/build/input-8-128-input_ids.bin
+[12/02/2026-02:22:47] [I] Debug Tensor Save Destinations:
+[12/02/2026-02:22:47] [I] Dump All Debug Tensor in Formats: 
+[12/02/2026-02:22:47] [I] === Reporting Options ===
+[12/02/2026-02:22:47] [I] Verbose: Disabled
+[12/02/2026-02:22:47] [I] Averages: 10 inferences
+[12/02/2026-02:22:47] [I] Percentiles: 90,95,99
+[12/02/2026-02:22:47] [I] Dump refittable layers:Disabled
+[12/02/2026-02:22:47] [I] Dump output: Disabled
+[12/02/2026-02:22:47] [I] Profile: Disabled
+[12/02/2026-02:22:47] [I] Export timing to JSON file: /workspace/outputs/part07/trtexec-fp32-times.json
+[12/02/2026-02:22:47] [I] Export output to JSON file: 
+[12/02/2026-02:22:47] [I] Export profile to JSON file: 
+[12/02/2026-02:22:47] [I] 
+[12/02/2026-02:22:47] [I] === Device Information ===
+[12/02/2026-02:22:47] [I] Available Devices: 
+[12/02/2026-02:22:47] [I]   Device 0: "NVIDIA GeForce RTX 4060 Ti" UUID: GPU-99d022be-2400-e10d-ae34-5fd18fc2b7f3
+[12/02/2026-02:22:48] [I] Selected Device: NVIDIA GeForce RTX 4060 Ti
+[12/02/2026-02:22:48] [I] Selected Device ID: 0
+[12/02/2026-02:22:48] [I] Selected Device UUID: GPU-99d022be-2400-e10d-ae34-5fd18fc2b7f3
+[12/02/2026-02:22:48] [I] Compute Capability: 8.9
+[12/02/2026-02:22:48] [I] SMs: 34
+[12/02/2026-02:22:48] [I] Device Global Memory: 16379 MiB
+[12/02/2026-02:22:48] [I] Shared Memory per SM: 100 KiB
+[12/02/2026-02:22:48] [I] Memory Bus Width: 128 bits (ECC disabled)
+[12/02/2026-02:22:48] [I] Application Compute Clock Rate: 2.565 GHz
+[12/02/2026-02:22:48] [I] Application Memory Clock Rate: 9.001 GHz
+[12/02/2026-02:22:48] [I] 
+[12/02/2026-02:22:48] [I] Note: The application clock rates do not reflect the actual clock rates that the GPU is currently running at.
+[12/02/2026-02:22:48] [I] 
+[12/02/2026-02:22:48] [I] TensorRT version: 10.13.2
+[12/02/2026-02:22:48] [I] Loading standard plugins
+[12/02/2026-02:22:49] [I] [TRT] Loaded engine size: 389 MiB
+[12/02/2026-02:22:49] [I] Engine deserialized in 1.42835 sec.
+[12/02/2026-02:22:49] [I] [TRT] [MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +0, GPU +1392, now: CPU 0, GPU 1779 (MiB)
+[12/02/2026-02:22:49] [I] Setting persistentCacheLimit to 0 bytes.
+[12/02/2026-02:22:49] [I] Set shape of input tensor input_ids to: 8x128
+[12/02/2026-02:22:49] [I] Set shape of input tensor attention_mask to: 8x128
+[12/02/2026-02:22:49] [I] Set shape of input tensor token_type_ids to: 8x128
+[12/02/2026-02:22:49] [I] Created execution context with device memory size: 1392.06 MiB
+[12/02/2026-02:22:49] [I] Using values loaded from /workspace/outputs/part07/build/input-8-128-input_ids.bin for input input_ids
+[12/02/2026-02:22:49] [I] Input binding for input_ids with dimensions 8x128 is created.
+[12/02/2026-02:22:49] [I] Using values loaded from /workspace/outputs/part07/build/input-8-128-attention_mask.bin for input attention_mask
+[12/02/2026-02:22:49] [I] Input binding for attention_mask with dimensions 8x128 is created.
+[12/02/2026-02:22:49] [I] Using values loaded from /workspace/outputs/part07/build/input-8-128-token_type_ids.bin for input token_type_ids
+[12/02/2026-02:22:49] [I] Input binding for token_type_ids with dimensions 8x128 is created.
+[12/02/2026-02:22:49] [I] Output binding for embeddings with dimensions 8x768 is created.
+[12/02/2026-02:22:49] [I] Starting inference
+[12/02/2026-02:22:50] [I] Warmup completed 19 queries over 200 ms
+[12/02/2026-02:22:50] [I] Timing trace has 30 queries over 0.312026 s
+[12/02/2026-02:22:50] [I] 
+[12/02/2026-02:22:50] [I] === Trace details ===
+[12/02/2026-02:22:50] [I] Trace averages of 10 runs:
+[12/02/2026-02:22:50] [I] Average on 10 runs - GPU latency: 10.1654 ms - Host latency: 10.1968 ms (enqueue 0.800024 ms)
+[12/02/2026-02:22:50] [I] Average on 10 runs - GPU latency: 10.1388 ms - Host latency: 10.1725 ms (enqueue 0.769009 ms)
+[12/02/2026-02:22:50] [I] Average on 10 runs - GPU latency: 10.5232 ms - Host latency: 10.5622 ms (enqueue 0.887991 ms)
+[12/02/2026-02:22:50] [I] 
+[12/02/2026-02:22:50] [I] === Performance summary ===
+[12/02/2026-02:22:50] [I] Throughput: 96.1457 qps
+[12/02/2026-02:22:50] [I] Latency: min = 9.80637 ms, max = 11.3166 ms, mean = 10.3105 ms, median = 10.2439 ms, percentile(90%) = 10.8591 ms, percentile(95%) = 10.9949 ms, percentile(99%) = 11.3166 ms
+[12/02/2026-02:22:50] [I] Enqueue Time: min = 0.581909 ms, max = 1.60968 ms, mean = 0.819008 ms, median = 0.724213 ms, percentile(90%) = 1.20853 ms, percentile(95%) = 1.44913 ms, percentile(99%) = 1.60968 ms
+[12/02/2026-02:22:50] [I] H2D Latency: min = 0.00823975 ms, max = 0.042572 ms, mean = 0.0301468 ms, median = 0.0348663 ms, percentile(90%) = 0.0393677 ms, percentile(95%) = 0.0411224 ms, percentile(99%) = 0.042572 ms
+[12/02/2026-02:22:50] [I] GPU Compute Time: min = 9.79352 ms, max = 11.273 ms, mean = 10.2758 ms, median = 10.2164 ms, percentile(90%) = 10.8137 ms, percentile(95%) = 10.9814 ms, percentile(99%) = 11.273 ms
+[12/02/2026-02:22:50] [I] D2H Latency: min = 0.00408936 ms, max = 0.00686646 ms, mean = 0.00458221 ms, median = 0.00439453 ms, percentile(90%) = 0.00512695 ms, percentile(95%) = 0.00604248 ms, percentile(99%) = 0.00686646 ms
+[12/02/2026-02:22:50] [I] Total Host Walltime: 0.312026 s
+[12/02/2026-02:22:50] [I] Total GPU Compute Time: 0.308274 s
+[12/02/2026-02:22:50] [I] Explanations of the performance metrics are printed in the verbose logs.
+[12/02/2026-02:22:50] [I] 
+[12/02/2026-02:22:50] [W] * GPU compute time is unstable, with coefficient of variance = 4.01407%.
+[12/02/2026-02:22:50] [W]   If not already in use, locking GPU clock frequency or adding --useSpinWait may improve the stability.
+&&&& PASSED TensorRT.trtexec [TensorRT v101302] [b6] # /usr/src/tensorrt/bin/trtexec --loadEngine=/workspace/outputs/part07/build/triton_models/bge_fp32/1/model.plan --shapes=input_ids:8x128,attention_mask:8x128,token_type_ids:8x128 --loadInputs=input_ids:/workspace/outputs/part07/build/input-8-128-input_ids.bin,attention_mask:/workspace/outputs/part07/build/input-8-128-attention_mask.bin,token_type_ids:/workspace/outputs/part07/build/input-8-128-token_type_ids.bin --warmUp=200 --duration=0 --iterations=30 --exportTimes=/workspace/outputs/part07/trtexec-fp32-times.json

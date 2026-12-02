@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import {transform,gradientStep,sample,broadcastCells,pool,attention,cacheStep,reduction,agentTrace} from '../src/lib/learning-models.mjs';
+assert.deepEqual(transform([0,-1,1,0],[2,1]),[-1,2]);
+assert.deepEqual(transform([1,1,0,0],[2,1]),[3,0]);
+const down=gradientStep(-3,.15);assert.ok(down.loss<16);
+assert.equal(gradientStep(-3,1).after,5);assert.ok(gradientStep(-3,1.2).loss>16);
+const a=sample(42,.3,1000);assert.deepEqual(a,sample(42,.3,1000));
+const first=sample(42,.3,17),rest=sample(first.seed,.3,983);assert.deepEqual([...first.results,...rest.results],a.results);
+assert.equal(sample(42,0,100).hits,0);assert.equal(sample(42,1,100).hits,100);
+assert.equal(broadcastCells([2,3],[2]).valid,false);
+assert.deepEqual(broadcastCells([2,3],[3]).cells.map(c=>c.sum),[11,22,33,14,25,36]);
+assert.deepEqual(broadcastCells([3,1],[3]).shape,[3,3]);
+assert.deepEqual(broadcastCells([2,1],[1,3]).cells.map(c=>c.sum),[11,21,31,12,22,32]);
+const input=[1,3,2,0,2,0,4,1,0,2,1,7,3,1,5,2];
+assert.deepEqual([0,1,2,3].map(i=>pool(input,i).value),[3,4,3,7]);
+assert.deepEqual([0,1,2,3].map(i=>pool(input,i).winner),[1,6,12,11]);
+assert.equal(pool(Array(16).fill(2),0).winner,0);
+const keys=[[1,0],[0,1],[1,1]],values=[[2,0],[0,2],[1,1]];
+const masked=attention([1,0],keys,values,0,true);assert.deepEqual(masked.weights,[1,0,0]);assert.deepEqual(masked.output,[2,0]);
+const uniform=attention([0,0],keys,values);assert.deepEqual(uniform.weights,[1/3,1/3,1/3]);assert.deepEqual(uniform.output,[1,1]);
+const full=attention([1,0],keys,values);const e=Math.exp(1/Math.sqrt(2));assert.ok(Math.abs(full.weights[0]-e/(2*e+1))<1e-12);
+const stable=attention([1000,1000],keys,values);assert.ok(stable.weights.every(Number.isFinite));assert.equal(stable.weights.reduce((a,b)=>a+b),1);
+assert.deepEqual(cacheStep(3,0),{length:3,newKV:3,cachedTotal:3,uncachedTotal:3,scoreCount:3});
+assert.deepEqual(cacheStep(3,4),{length:7,newKV:1,cachedTotal:7,uncachedTotal:25,scoreCount:7});
+for(let block=0;block<2;block++){const values=Array.from({length:8},(_,i)=>block*8+i+1);assert.equal(reduction(values,3).current[0],values.reduce((a,b)=>a+b));assert.deepEqual(reduction(values,3).levels.map(x=>x.length),[8,4,2,1]);}
+assert.equal(agentTrace('blocked').length,3);assert.equal(agentTrace('course').length,7);
+console.log('Nine learning models passed: transforms, gradient updates, reproducible sampling, broadcasting, pooling/ties, stable masked attention, cache counts, reduction trees, bounded agent routes.');

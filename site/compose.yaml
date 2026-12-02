@@ -1,0 +1,15 @@
+services:
+  tutorial:
+    build:
+      context: .
+      dockerfile: site/Dockerfile
+    image: handmade-llm-tutorial:local
+    container_name: handmade-llm-tutorial
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

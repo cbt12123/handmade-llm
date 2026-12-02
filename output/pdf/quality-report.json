@@ -1,0 +1,24 @@
+{
+  "pages": 344,
+  "documents": 60,
+  "chapters": 35,
+  "math_blocks": 90,
+  "inline_math": 365,
+  "tables": 58,
+  "unique_images": 88,
+  "code_blocks": 318,
+  "bookmarks": 513,
+  "links": 1015,
+  "invalid_page_links": 0,
+  "tex_issues": {
+    "Overfull": 0,
+    "Missing character": 0,
+    "undefined": 0,
+    "multiply defined": 0,
+    "Token not allowed": 0
+  },
+  "out_of_page_blocks": [],
+  "pdf_sha256": "3a9486d9db1df2d4ab236257a9fbb3450ee5567b534c3bd722c57e84941aac5e",
+  "source_sha256": "ae94b17fbbd6ef57ef2d576d74b77037710cb912dd6a69615323da7469c05432",
+  "scope": "XeLaTeX compilation, source coverage, font/overflow log checks, link and page geometry checks; all pages rendered for visual review."
+}

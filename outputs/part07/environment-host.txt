@@ -1,0 +1,5 @@
+sha256:1143ad5af78f21b07cf7fa0adfe5f2612d01026bfe35ac1a202030710c2eb486
+name, driver_version, memory.total [MiB], memory.used [MiB], utilization.gpu [%]
+NVIDIA GeForce RTX 4060 Ti, 591.86, 16380 MiB, 7374 MiB, 54 %
+29.4.3
+6.6.114.1-microsoft-standard-WSL2

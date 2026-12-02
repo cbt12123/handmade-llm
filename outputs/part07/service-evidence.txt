@@ -1,0 +1,16 @@
+=== TF Serving ===
+2026-12-02 01:53:20.629520: I external/org_tensorflow/tensorflow/core/common_runtime/gpu/gpu_device.cc:1929] Created device /job:localhost/replica:0/task:0/device:GPU:0 with 3275 MB memory:  -> device: 0, name: NVIDIA GeForce RTX 4060 Ti, pci bus id: 0000:01:00.0, compute capability: 8.9
+2026-12-02 01:56:35.219223: I external/org_tensorflow/tensorflow/cc/saved_model/loader.cc:316] SavedModel load for tags { serve }; Status: success: OK. Took 196114175 microseconds.
+2026-12-02 01:56:35.343343: I tensorflow_serving/model_servers/server.cc:444] Exporting HTTP/REST API at:localhost:8501 ...
+2026-12-02 02:12:15.730670: I external/org_tensorflow/tensorflow/core/common_runtime/gpu/gpu_device.cc:1929] Created device /job:localhost/replica:0/task:0/device:GPU:0 with 3275 MB memory:  -> device: 0, name: NVIDIA GeForce RTX 4060 Ti, pci bus id: 0000:01:00.0, compute capability: 8.9
+2026-12-02 02:12:21.056724: I external/org_tensorflow/tensorflow/cc/saved_model/loader.cc:316] SavedModel load for tags { serve }; Status: success: OK. Took 12923177 microseconds.
+2026-12-02 02:12:21.569185: I tensorflow_serving/model_servers/server.cc:444] Exporting HTTP/REST API at:localhost:8501 ...
+=== Triton ===
+| bge_fp16 | 1       | READY  |
+| bge_fp32 | 1       | READY  |
+I1202 02:29:25.091520 1 grpc_server.cc:2562] "Started GRPCInferenceService at 0.0.0.0:8001"
+I1202 02:29:25.091692 1 http_server.cc:4789] "Started HTTPService at 0.0.0.0:8000"
+| bge_fp16 | 1       | READY  |
+| bge_fp32 | 1       | READY  |
+I1202 02:31:15.138467 1 grpc_server.cc:2562] "Started GRPCInferenceService at 0.0.0.0:8001"
+I1202 02:31:15.138628 1 http_server.cc:4789] "Started HTTPService at 0.0.0.0:8000"

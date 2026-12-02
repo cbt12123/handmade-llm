@@ -1,0 +1,81 @@
+wsl: �hKm0R localhost �NtM�n�FO*g\��P0R WSL0NAT !j_N�v WSL 
+N/ec localhost �Nt0
+
+2026-12-02 01:53:18.888058: I external/org_tensorflow/tensorflow/core/util/port.cc:113] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-12-02 01:53:18.891893: I tensorflow_serving/model_servers/server.cc:77] Building single TensorFlow model file config:  model_name: bge model_base_path: /models/bge
+2026-12-02 01:53:18.893130: I tensorflow_serving/model_servers/server_core.cc:471] Adding/updating models.
+2026-12-02 01:53:18.893799: I tensorflow_serving/model_servers/server_core.cc:600]  (Re-)adding model: bge
+2026-12-02 01:53:19.100183: I tensorflow_serving/core/basic_manager.cc:740] Successfully reserved resources to load servable {name: bge version: 1}
+2026-12-02 01:53:19.100289: I tensorflow_serving/core/loader_harness.cc:68] Approving load for servable version {name: bge version: 1}
+2026-12-02 01:53:19.100315: I tensorflow_serving/core/loader_harness.cc:76] Loading servable version {name: bge version: 1}
+2026-12-02 01:53:19.105073: I external/org_tensorflow/tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: /models/bge/1
+2026-12-02 01:53:20.367113: I external/org_tensorflow/tensorflow/cc/saved_model/reader.cc:51] Reading meta graph with tags { serve }
+2026-12-02 01:53:20.367211: I external/org_tensorflow/tensorflow/cc/saved_model/reader.cc:146] Reading SavedModel debug info (if present) from: /models/bge/1
+2026-12-02 01:53:20.368219: I external/org_tensorflow/tensorflow/core/platform/cpu_feature_guard.cc:182] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+2026-12-02 01:53:20.427698: I external/local_xla/xla/stream_executor/cuda/cuda_executor.cc:887] could not open file to read NUMA node: /sys/bus/pci/devices/0000:01:00.0/numa_node
+Your kernel may have been built without NUMA support.
+2026-12-02 01:53:20.470119: I external/local_xla/xla/stream_executor/cuda/cuda_executor.cc:887] could not open file to read NUMA node: /sys/bus/pci/devices/0000:01:00.0/numa_node
+Your kernel may have been built without NUMA support.
+2026-12-02 01:53:20.470434: I external/local_xla/xla/stream_executor/cuda/cuda_executor.cc:887] could not open file to read NUMA node: /sys/bus/pci/devices/0000:01:00.0/numa_node
+Your kernel may have been built without NUMA support.
+2026-12-02 01:53:20.628570: I external/local_xla/xla/stream_executor/cuda/cuda_executor.cc:887] could not open file to read NUMA node: /sys/bus/pci/devices/0000:01:00.0/numa_node
+Your kernel may have been built without NUMA support.
+2026-12-02 01:53:20.629115: I external/local_xla/xla/stream_executor/cuda/cuda_executor.cc:887] could not open file to read NUMA node: /sys/bus/pci/devices/0000:01:00.0/numa_node
+Your kernel may have been built without NUMA support.
+2026-12-02 01:53:20.629188: I external/org_tensorflow/tensorflow/core/common_runtime/gpu/gpu_device.cc:2022] Could not identify NUMA node of platform GPU id 0, defaulting to 0.  Your kernel may not have been built with NUMA support.
+2026-12-02 01:53:20.629470: I external/local_xla/xla/stream_executor/cuda/cuda_executor.cc:887] could not open file to read NUMA node: /sys/bus/pci/devices/0000:01:00.0/numa_node
+Your kernel may have been built without NUMA support.
+2026-12-02 01:53:20.629520: I external/org_tensorflow/tensorflow/core/common_runtime/gpu/gpu_device.cc:1929] Created device /job:localhost/replica:0/task:0/device:GPU:0 with 3275 MB memory:  -> device: 0, name: NVIDIA GeForce RTX 4060 Ti, pci bus id: 0000:01:00.0, compute capability: 8.9
+2026-12-02 01:53:20.748025: I external/org_tensorflow/tensorflow/compiler/mlir/mlir_graph_optimization_pass.cc:388] MLIR V1 optimization pass is not enabled
+2026-12-02 01:53:20.774202: I external/org_tensorflow/tensorflow/cc/saved_model/loader.cc:233] Restoring SavedModel bundle.
+2026-12-02 01:56:35.039205: I external/org_tensorflow/tensorflow/cc/saved_model/loader.cc:217] Running initialization op on SavedModel bundle at path: /models/bge/1
+2026-12-02 01:56:35.219223: I external/org_tensorflow/tensorflow/cc/saved_model/loader.cc:316] SavedModel load for tags { serve }; Status: success: OK. Took 196114175 microseconds.
+2026-12-02 01:56:35.231112: I tensorflow_serving/servables/tensorflow/saved_model_warmup_util.cc:82] No warmup data file found at /models/bge/1/assets.extra/tf_serving_warmup_requests
+2026-12-02 01:56:35.337855: I tensorflow_serving/core/loader_harness.cc:97] Successfully loaded servable version {name: bge version: 1}
+2026-12-02 01:56:35.339633: I tensorflow_serving/model_servers/server_core.cc:492] Finished adding/updating models
+2026-12-02 01:56:35.339701: I tensorflow_serving/model_servers/server.cc:121] Using InsecureServerCredentials
+2026-12-02 01:56:35.339708: I tensorflow_serving/model_servers/server.cc:388] Profiler service is enabled
+2026-12-02 01:56:35.340676: I tensorflow_serving/model_servers/server.cc:423] Running gRPC ModelServer at 0.0.0.0:8500 ...
+[warn] getaddrinfo: address family for nodename not supported
+[evhttp_server.cc : 250] NET_LOG: Entering the event loop ...
+2026-12-02 01:56:35.343343: I tensorflow_serving/model_servers/server.cc:444] Exporting HTTP/REST API at:localhost:8501 ...
+2026-12-02 02:12:05.248570: I external/org_tensorflow/tensorflow/core/util/port.cc:113] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-12-02 02:12:07.825863: I tensorflow_serving/model_servers/server.cc:77] Building single TensorFlow model file config:  model_name: bge model_base_path: /models/bge
+2026-12-02 02:12:07.927972: I tensorflow_serving/model_servers/server_core.cc:471] Adding/updating models.
+2026-12-02 02:12:07.928049: I tensorflow_serving/model_servers/server_core.cc:600]  (Re-)adding model: bge
+2026-12-02 02:12:08.112962: I tensorflow_serving/core/basic_manager.cc:740] Successfully reserved resources to load servable {name: bge version: 1}
+2026-12-02 02:12:08.113022: I tensorflow_serving/core/loader_harness.cc:68] Approving load for servable version {name: bge version: 1}
+2026-12-02 02:12:08.113031: I tensorflow_serving/core/loader_harness.cc:76] Loading servable version {name: bge version: 1}
+2026-12-02 02:12:08.134452: I external/org_tensorflow/tensorflow/cc/saved_model/reader.cc:83] Reading SavedModel from: /models/bge/1
+2026-12-02 02:12:08.333244: I external/org_tensorflow/tensorflow/cc/saved_model/reader.cc:51] Reading meta graph with tags { serve }
+2026-12-02 02:12:08.333301: I external/org_tensorflow/tensorflow/cc/saved_model/reader.cc:146] Reading SavedModel debug info (if present) from: /models/bge/1
+2026-12-02 02:12:08.355460: I external/org_tensorflow/tensorflow/core/platform/cpu_feature_guard.cc:182] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+2026-12-02 02:12:08.729392: I external/local_xla/xla/stream_executor/cuda/cuda_executor.cc:887] could not open file to read NUMA node: /sys/bus/pci/devices/0000:01:00.0/numa_node
+Your kernel may have been built without NUMA support.
+2026-12-02 02:12:15.393851: I external/local_xla/xla/stream_executor/cuda/cuda_executor.cc:887] could not open file to read NUMA node: /sys/bus/pci/devices/0000:01:00.0/numa_node
+Your kernel may have been built without NUMA support.
+2026-12-02 02:12:15.394174: I external/local_xla/xla/stream_executor/cuda/cuda_executor.cc:887] could not open file to read NUMA node: /sys/bus/pci/devices/0000:01:00.0/numa_node
+Your kernel may have been built without NUMA support.
+2026-12-02 02:12:15.687219: I external/local_xla/xla/stream_executor/cuda/cuda_executor.cc:887] could not open file to read NUMA node: /sys/bus/pci/devices/0000:01:00.0/numa_node
+Your kernel may have been built without NUMA support.
+2026-12-02 02:12:15.687972: I external/local_xla/xla/stream_executor/cuda/cuda_executor.cc:887] could not open file to read NUMA node: /sys/bus/pci/devices/0000:01:00.0/numa_node
+Your kernel may have been built without NUMA support.
+2026-12-02 02:12:15.688086: I external/org_tensorflow/tensorflow/core/common_runtime/gpu/gpu_device.cc:2022] Could not identify NUMA node of platform GPU id 0, defaulting to 0.  Your kernel may not have been built with NUMA support.
+2026-12-02 02:12:15.689069: I external/local_xla/xla/stream_executor/cuda/cuda_executor.cc:887] could not open file to read NUMA node: /sys/bus/pci/devices/0000:01:00.0/numa_node
+Your kernel may have been built without NUMA support.
+2026-12-02 02:12:15.730670: I external/org_tensorflow/tensorflow/core/common_runtime/gpu/gpu_device.cc:1929] Created device /job:localhost/replica:0/task:0/device:GPU:0 with 3275 MB memory:  -> device: 0, name: NVIDIA GeForce RTX 4060 Ti, pci bus id: 0000:01:00.0, compute capability: 8.9
+2026-12-02 02:12:16.459757: I external/org_tensorflow/tensorflow/compiler/mlir/mlir_graph_optimization_pass.cc:388] MLIR V1 optimization pass is not enabled
+2026-12-02 02:12:16.619226: I external/org_tensorflow/tensorflow/cc/saved_model/loader.cc:233] Restoring SavedModel bundle.
+2026-12-02 02:12:20.853731: I external/org_tensorflow/tensorflow/cc/saved_model/loader.cc:217] Running initialization op on SavedModel bundle at path: /models/bge/1
+2026-12-02 02:12:21.056724: I external/org_tensorflow/tensorflow/cc/saved_model/loader.cc:316] SavedModel load for tags { serve }; Status: success: OK. Took 12923177 microseconds.
+2026-12-02 02:12:21.070278: I tensorflow_serving/servables/tensorflow/saved_model_warmup_util.cc:82] No warmup data file found at /models/bge/1/assets.extra/tf_serving_warmup_requests
+2026-12-02 02:12:21.191714: I tensorflow_serving/core/loader_harness.cc:97] Successfully loaded servable version {name: bge version: 1}
+2026-12-02 02:12:21.194080: I tensorflow_serving/model_servers/server_core.cc:492] Finished adding/updating models
+2026-12-02 02:12:21.271238: I tensorflow_serving/model_servers/server.cc:121] Using InsecureServerCredentials
+2026-12-02 02:12:21.315043: I tensorflow_serving/model_servers/server.cc:388] Profiler service is enabled
+2026-12-02 02:12:21.502428: I tensorflow_serving/model_servers/server.cc:423] Running gRPC ModelServer at 0.0.0.0:8500 ...
+[warn] getaddrinfo: address family for nodename not supported
+[evhttp_server.cc : 250] NET_LOG: Entering the event loop ...
+2026-12-02 02:12:21.569185: I tensorflow_serving/model_servers/server.cc:444] Exporting HTTP/REST API at:localhost:8501 ...

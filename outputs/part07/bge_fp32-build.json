@@ -1,0 +1,21 @@
+{
+  "tensorrt": "10.13.2.6",
+  "name": "bge_fp32",
+  "build_seconds": 12.118650326000534,
+  "engine_bytes": 408595812,
+  "profile": {
+    "min": [
+      1,
+      8
+    ],
+    "opt": [
+      8,
+      128
+    ],
+    "max": [
+      32,
+      512
+    ]
+  },
+  "tf32_disabled": false
+}

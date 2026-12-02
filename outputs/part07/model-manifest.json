@@ -1,0 +1,30 @@
+{
+  "repo": "BAAI/bge-base-zh-v1.5",
+  "revision": "f03589ceff5aac7111bd60cfc7d497ca17ecac65",
+  "files": {
+    "config.json": {
+      "bytes": 998,
+      "sha256": "6675c035d945dffc89f77a04a254b87cc193a9185a098bb505fe4963b6ddbac1"
+    },
+    "pytorch_model.bin": {
+      "bytes": 409138989,
+      "sha256": "731cf5d88ed555a21ff2f2d9fa4db43b10489173ddd9178db3eecfd7a2bae044"
+    },
+    "tokenizer.json": {
+      "bytes": 439124,
+      "sha256": "7dfbf1966ebf99d471c3796e9b457329d2b2182b817e144f1e904b957745c839"
+    },
+    "tokenizer_config.json": {
+      "bytes": 366,
+      "sha256": "9261e7d79b44c8195c1cada2b453e55b00aeb81e907a6664974b4d7776172ab3"
+    },
+    "special_tokens_map.json": {
+      "bytes": 125,
+      "sha256": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3"
+    },
+    "vocab.txt": {
+      "bytes": 109540,
+      "sha256": "45bbac6b341c319adc98a532532882e91a9cefc0329aa57bac9ae761c27b291c"
+    }
+  }
+}

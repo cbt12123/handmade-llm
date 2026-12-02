@@ -1,0 +1,37 @@
+---
+import Book from '../layouts/Book.astro';
+import ConvolutionDemo from '../components/ConvolutionDemo.astro';
+import PrincipleDemo from '../components/PrincipleDemo.astro';
+import { demos } from '../lib/demo-catalog.mjs';
+import { documents, attachments, chapters, render } from '../lib/course.mjs';
+export function getStaticPaths(){return [...documents,...attachments].map(doc=>({params:{slug:doc.slug},props:{doc}}));}
+const { doc }=Astro.props;
+const html=render(doc);
+const insertions=demos.filter(d=>d.chapter===doc.number).map(d=>{
+  const heading=doc.toc.find(t=>t.text.startsWith(d.before));
+  if(!heading)throw new Error(`未找到 ${d.type} 的插入位置 ${d.before}`);
+  const position=html.search(new RegExp(`<h[23] id="${heading.id}"`));
+  if(position<0)throw new Error('未找到渲染后的演示插入位置');
+  const at=doc.toc.indexOf(heading);doc.toc.splice(at,0,{id:d.id,text:'交互：'+d.title,level:3});
+  return {position,demo:d};
+});
+if(doc.number===11){
+  const position=html.indexOf('<h3 id="1102-滑动窗口与权重共享"');if(position<0)throw new Error('未找到卷积插入位置');
+  const at=doc.toc.findIndex(t=>t.id==='1102-滑动窗口与权重共享');doc.toc.splice(at,0,{id:'convolution-playground',text:'交互：卷积逐格计算',level:3});
+  insertions.push({position,demo:{type:'convolution'}});
+}
+insertions.sort((a,b)=>a.position-b.position);
+let cursor=0;const segments=insertions.map(({position,demo})=>{const before=html.slice(cursor,position);cursor=position;return {before,demo};});
+const tail=html.slice(cursor);
+const index=chapters.findIndex(c=>c.url===doc.url);
+const prev=index>0?chapters[index-1]:undefined;
+const next=index>=0?chapters[index+1]:undefined;
+---
+<Book title={doc.title} doc={doc} toc={doc.toc}>
+  {doc.toc.some(t=>t.level===2)&&<details class="mobile-toc" data-pagefind-ignore><summary>本页目录</summary>{doc.toc.filter(t=>t.level===2||t.id.endsWith('playground')).map(t=><a href={'#'+t.id}>{t.text}</a>)}</details>}
+  <article class="prose" data-pagefind-body data-pagefind-weight={doc.kind==='file'?'0.3':'1'}>
+    {segments.map(({before,demo})=><><Fragment set:html={before}/>{demo.type==='convolution'?<ConvolutionDemo/>:<PrincipleDemo demo={demo}/>}</>)}
+    <Fragment set:html={tail}/>
+  </article>
+  {index>=0&&<nav class="chapter-pagination" aria-label="连续阅读" data-pagefind-ignore>{prev?<a href={prev.url}><small>← 上一章</small>{prev.title}</a>:<span/>}{next?<a href={next.url}><small>下一章 →</small>{next.title}</a>:<a href="/"><small>阅读完成</small>回到课程目录 →</a>}</nav>}
+</Book>

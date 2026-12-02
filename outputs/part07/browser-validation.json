@@ -1,0 +1,30 @@
+{
+  "checks": [
+    {
+      "width": 1440,
+      "overflow": false,
+      "brokenImages": [],
+      "formulas": 2,
+      "hiddenMarkersVisible": false,
+      "appendixVIII": true
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "brokenImages": [],
+      "formulas": 2,
+      "hiddenMarkersVisible": false,
+      "appendixVIII": true
+    },
+    {
+      "width": 320,
+      "overflow": false,
+      "brokenImages": [],
+      "formulas": 2,
+      "hiddenMarkersVisible": false,
+      "appendixVIII": true
+    }
+  ],
+  "searchChapter36": true,
+  "pageErrors": []
+}

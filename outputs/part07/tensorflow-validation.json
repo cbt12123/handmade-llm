@@ -1,0 +1,35 @@
+{
+  "tensorflow": "2.16.2",
+  "gpus": [],
+  "pytorch_parity": {
+    "max_abs_error": 2.086162567138672e-07,
+    "min_cosine": 1.0,
+    "max_norm_error": 1.1920928955078125e-07
+  },
+  "savedmodel_parity": {
+    "max_abs_error": 0.0,
+    "min_cosine": 1.0,
+    "max_norm_error": 1.1920928955078125e-07
+  },
+  "retrieval": {
+    "top1": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "expected": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "accuracy": 1.0,
+    "note": "six hand-written educational probes, not a public retrieval benchmark"
+  },
+  "signature": "((), {'attention_mask': TensorSpec(shape=(None, None), dtype=tf.int32, name='attention_mask'), 'input_ids': TensorSpec(shape=(None, None), dtype=tf.int32, name='input_ids'), 'token_type_ids': TensorSpec(shape=(None, None), dtype=tf.int32, name='token_type_ids')})"
+}

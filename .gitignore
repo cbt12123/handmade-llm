@@ -18,3 +18,9 @@ outputs/part05/27_evaluation_prompt.json
 outputs/part06/build/
 outputs/part06/trace-*.json
 outputs/part06/server*.log
+tmp/pdfs/
+output/pdf/build/
+
+outputs/part07/build/
+
+tmp/part07-*

@@ -1,0 +1,14 @@
+---
+import Book from '../layouts/Book.astro';
+import { documents, attachments } from '../lib/course.mjs';
+const groups=[{title:'章节练习与产出验收',items:documents.filter(d=>d.kind==='practice')},{title:'Rules、Skills 与 Knowledge 全文',items:documents.filter(d=>d.kind==='attachment'&&d.source.startsWith('assets/part05'))},{title:'数据与算子说明',items:documents.filter(d=>d.kind==='attachment'&&!d.source.startsWith('assets/part05'))},{title:'参考源码、数据与实验报告',items:attachments}];
+---
+<Book title="学习附件">
+  <article class="prose resources" data-pagefind-body><div class="eyebrow">学习附件</div><h1>正文之外，也能完整学习。</h1><p>查看完整练习、规则与技能文档、参考源码和实验报告。报告保留原始结果与失败记录；阅读代码不能替代本地运行，环境准备请参考对应章节。</p><p><a href="/files/output/pdf/course-complete.pdf">下载完整教程 PDF（约 6 MB） ↓</a></p><label class="resource-filter">筛选附件 <input id="resource-filter" type="search" placeholder="输入文件名、part05、CUDA…" /></label><p id="resource-count" aria-live="polite"></p>
+  {groups.map(g=><section class="resource-group"><h2>{g.title}</h2><ul>{g.items.map(d=><li data-source={d.source}><a href={d.url}>{d.title}</a><small>{d.source}</small></li>)}</ul></section>)}<p id="resource-empty" hidden>没有匹配的附件，请更换关键词。</p></article>
+</Book>
+<script>
+  const filter=document.querySelector<HTMLInputElement>('#resource-filter')!;
+  const folder=new URLSearchParams(location.search).get('folder');if(folder)filter.value=folder;
+  function update(){let count=0;const query=filter.value.toLowerCase();document.querySelectorAll<HTMLElement>('[data-source]').forEach(item=>{item.hidden=!item.dataset.source!.toLowerCase().includes(query)&&!item.textContent!.toLowerCase().includes(query);if(!item.hidden)count++;});document.querySelectorAll<HTMLElement>('.resource-group').forEach(section=>{section.hidden=!Array.from(section.querySelectorAll<HTMLElement>('li')).some(li=>!li.hidden);});document.querySelector('#resource-count')!.textContent=`${count} 个附件`;document.querySelector<HTMLElement>('#resource-empty')!.hidden=count>0;}filter.addEventListener('input',update);update();
+</script>

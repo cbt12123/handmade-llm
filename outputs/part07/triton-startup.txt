@@ -1,0 +1,183 @@
+=============================
+== Triton Inference Server ==
+=============================
+
+NVIDIA Release 25.08 (build 202022639)
+Triton Server Version 2.60.0
+
+Copyright (c) 2018-2025, NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+
+Various files include modifications (c) NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+
+GOVERNING TERMS: The software and materials are governed by the NVIDIA Software License Agreement
+(found at https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-software-license-agreement/)
+and the Product-Specific Terms for NVIDIA AI Products
+(found at https://www.nvidia.com/en-us/agreements/enterprise-software/product-specific-terms-for-ai-products/).
+
+I1202 02:29:22.529477 1 pinned_memory_manager.cc:277] "Pinned memory pool is created at '0x204c00000' with size 268435456"
+I1202 02:29:22.529564 1 cuda_memory_manager.cc:107] "CUDA memory pool is created on device 0 with size 67108864"
+I1202 02:29:22.558901 1 model_lifecycle.cc:473] "loading: bge_fp16:1"
+I1202 02:29:22.560828 1 model_lifecycle.cc:473] "loading: bge_fp32:1"
+I1202 02:29:22.589006 1 tensorrt.cc:65] "TRITONBACKEND_Initialize: tensorrt"
+I1202 02:29:22.589047 1 tensorrt.cc:75] "Triton TRITONBACKEND API version: 1.19"
+I1202 02:29:22.589051 1 tensorrt.cc:81] "'tensorrt' TRITONBACKEND API version: 1.19"
+I1202 02:29:22.589053 1 tensorrt.cc:105] "backend configuration:\n{\"cmdline\":{\"auto-complete-config\":\"false\",\"backend-directory\":\"/opt/tritonserver/backends\",\"min-compute-capability\":\"6.000000\",\"default-max-batch-size\":\"4\"}}"
+I1202 02:29:22.589232 1 tensorrt.cc:231] "TRITONBACKEND_ModelInitialize: bge_fp16 (version 1)"
+I1202 02:29:22.589248 1 tensorrt.cc:231] "TRITONBACKEND_ModelInitialize: bge_fp32 (version 1)"
+I1202 02:29:22.590961 1 tensorrt.cc:297] "TRITONBACKEND_ModelInstanceInitialize: bge_fp16_0_0 (GPU device 0)"
+I1202 02:29:22.590964 1 tensorrt.cc:297] "TRITONBACKEND_ModelInstanceInitialize: bge_fp32_0_0 (GPU device 0)"
+I1202 02:29:23.353635 1 logging.cc:46] "Loaded engine size: 197 MiB"
+I1202 02:29:23.552312 1 logging.cc:46] "[MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +0, GPU +145, now: CPU 0, GPU 338 (MiB)"
+I1202 02:29:23.552687 1 instance_state.cc:186] "Created instance bge_fp16_0_0 on GPU 0 with stream priority 0 and optimization profile default[0];"
+I1202 02:29:23.553093 1 model_lifecycle.cc:849] "successfully loaded 'bge_fp16'"
+I1202 02:29:24.912144 1 logging.cc:46] "Loaded engine size: 389 MiB"
+I1202 02:29:25.063104 1 logging.cc:46] "[MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +0, GPU +1392, now: CPU 0, GPU 2118 (MiB)"
+I1202 02:29:25.063373 1 instance_state.cc:186] "Created instance bge_fp32_0_0 on GPU 0 with stream priority 0 and optimization profile default[0];"
+I1202 02:29:25.063645 1 model_lifecycle.cc:849] "successfully loaded 'bge_fp32'"
+I1202 02:29:25.063721 1 server.cc:611] 
++------------------+------+
+| Repository Agent | Path |
++------------------+------+
++------------------+------+
+
+I1202 02:29:25.063749 1 server.cc:638] 
++----------+-----------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Backend  | Path                                                      | Config                                                                                                                                                         |
++----------+-----------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| tensorrt | /opt/tritonserver/backends/tensorrt/libtriton_tensorrt.so | {"cmdline":{"auto-complete-config":"false","backend-directory":"/opt/tritonserver/backends","min-compute-capability":"6.000000","default-max-batch-size":"4"}} |
++----------+-----------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+I1202 02:29:25.063770 1 server.cc:681] 
++----------+---------+--------+
+| Model    | Version | Status |
++----------+---------+--------+
+| bge_fp16 | 1       | READY  |
+| bge_fp32 | 1       | READY  |
++----------+---------+--------+
+
+I1202 02:29:25.087641 1 metrics.cc:889] "Collecting metrics for GPU 0: NVIDIA GeForce RTX 4060 Ti"
+I1202 02:29:25.089507 1 metrics.cc:782] "Collecting CPU metrics"
+I1202 02:29:25.089685 1 tritonserver.cc:2598] 
++----------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Option                           | Value                                                                                                                                                                                                           |
++----------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| server_id                        | triton                                                                                                                                                                                                          |
+| server_version                   | 2.60.0                                                                                                                                                                                                          |
+| server_extensions                | classification sequence model_repository model_repository(unload_dependents) schedule_policy model_configuration system_shared_memory cuda_shared_memory binary_tensor_data parameters statistics trace logging |
+| model_repository_path[0]         | /models                                                                                                                                                                                                         |
+| model_control_mode               | MODE_NONE                                                                                                                                                                                                       |
+| strict_model_config              | 1                                                                                                                                                                                                               |
+| model_config_name                |                                                                                                                                                                                                                 |
+| rate_limit                       | OFF                                                                                                                                                                                                             |
+| pinned_memory_pool_byte_size     | 268435456                                                                                                                                                                                                       |
+| cuda_memory_pool_byte_size{0}    | 67108864                                                                                                                                                                                                        |
+| min_supported_compute_capability | 6.0                                                                                                                                                                                                             |
+| strict_readiness                 | 1                                                                                                                                                                                                               |
+| exit_timeout                     | 30                                                                                                                                                                                                              |
+| cache_enabled                    | 0                                                                                                                                                                                                               |
++----------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+I1202 02:29:25.091520 1 grpc_server.cc:2562] "Started GRPCInferenceService at 0.0.0.0:8001"
+I1202 02:29:25.091692 1 http_server.cc:4789] "Started HTTPService at 0.0.0.0:8000"
+I1202 02:29:25.133414 1 http_server.cc:358] "Started Metrics Service at 0.0.0.0:8002"
+Signal (15) received.
+I1202 02:31:07.705683 1 grpc_server.cc:2640] "Timeout 30: Found 3 gRPC service connections and inference handlers"
+I1202 02:31:08.705805 1 server.cc:312] "Waiting for in-flight requests to complete."
+I1202 02:31:08.705858 1 server.cc:328] "Timeout 29: Found 0 model versions that have in-flight inferences"
+I1202 02:31:08.706219 1 server.cc:343] "All models are stopped, unloading models"
+I1202 02:31:08.706243 1 server.cc:352] "Timeout 29: Found 2 live models and 0 in-flight non-inference requests"
+I1202 02:31:08.706563 1 tensorrt.cc:353] "TRITONBACKEND_ModelInstanceFinalize: delete instance state"
+I1202 02:31:08.706643 1 tensorrt.cc:353] "TRITONBACKEND_ModelInstanceFinalize: delete instance state"
+I1202 02:31:08.724822 1 tensorrt.cc:274] "TRITONBACKEND_ModelFinalize: delete model state"
+I1202 02:31:08.725292 1 model_lifecycle.cc:636] "successfully unloaded 'bge_fp32' version 1"
+I1202 02:31:08.736361 1 tensorrt.cc:274] "TRITONBACKEND_ModelFinalize: delete model state"
+I1202 02:31:08.736425 1 model_lifecycle.cc:636] "successfully unloaded 'bge_fp16' version 1"
+I1202 02:31:09.706361 1 server.cc:352] "Timeout 28: Found 0 live models and 0 in-flight non-inference requests"
+
+=============================
+== Triton Inference Server ==
+=============================
+
+NVIDIA Release 25.08 (build 202022639)
+Triton Server Version 2.60.0
+
+Copyright (c) 2018-2025, NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+
+Various files include modifications (c) NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+
+GOVERNING TERMS: The software and materials are governed by the NVIDIA Software License Agreement
+(found at https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-software-license-agreement/)
+and the Product-Specific Terms for NVIDIA AI Products
+(found at https://www.nvidia.com/en-us/agreements/enterprise-software/product-specific-terms-for-ai-products/).
+
+I1202 02:31:12.514544 1 pinned_memory_manager.cc:277] "Pinned memory pool is created at '0x204c00000' with size 268435456"
+I1202 02:31:12.514623 1 cuda_memory_manager.cc:107] "CUDA memory pool is created on device 0 with size 67108864"
+I1202 02:31:12.543556 1 model_lifecycle.cc:473] "loading: bge_fp16:1"
+I1202 02:31:12.545353 1 model_lifecycle.cc:473] "loading: bge_fp32:1"
+I1202 02:31:12.573069 1 tensorrt.cc:65] "TRITONBACKEND_Initialize: tensorrt"
+I1202 02:31:12.573113 1 tensorrt.cc:75] "Triton TRITONBACKEND API version: 1.19"
+I1202 02:31:12.573117 1 tensorrt.cc:81] "'tensorrt' TRITONBACKEND API version: 1.19"
+I1202 02:31:12.573120 1 tensorrt.cc:105] "backend configuration:\n{\"cmdline\":{\"auto-complete-config\":\"false\",\"backend-directory\":\"/opt/tritonserver/backends\",\"min-compute-capability\":\"6.000000\",\"default-max-batch-size\":\"4\"}}"
+I1202 02:31:12.573298 1 tensorrt.cc:231] "TRITONBACKEND_ModelInitialize: bge_fp16 (version 1)"
+I1202 02:31:12.573317 1 tensorrt.cc:231] "TRITONBACKEND_ModelInitialize: bge_fp32 (version 1)"
+I1202 02:31:12.575188 1 tensorrt.cc:297] "TRITONBACKEND_ModelInstanceInitialize: bge_fp16_0_0 (GPU device 0)"
+I1202 02:31:12.575202 1 tensorrt.cc:297] "TRITONBACKEND_ModelInstanceInitialize: bge_fp32_0_0 (GPU device 0)"
+I1202 02:31:14.115439 1 logging.cc:46] "Loaded engine size: 389 MiB"
+I1202 02:31:14.286091 1 logging.cc:46] "[MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +0, GPU +1392, now: CPU 0, GPU 1779 (MiB)"
+I1202 02:31:14.286629 1 instance_state.cc:186] "Created instance bge_fp32_0_0 on GPU 0 with stream priority 0 and optimization profile default[0];"
+I1202 02:31:14.287178 1 model_lifecycle.cc:849] "successfully loaded 'bge_fp32'"
+I1202 02:31:14.936410 1 logging.cc:46] "Loaded engine size: 197 MiB"
+I1202 02:31:15.109090 1 logging.cc:46] "[MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +0, GPU +145, now: CPU 0, GPU 2118 (MiB)"
+I1202 02:31:15.109357 1 instance_state.cc:186] "Created instance bge_fp16_0_0 on GPU 0 with stream priority 0 and optimization profile default[0];"
+I1202 02:31:15.109688 1 model_lifecycle.cc:849] "successfully loaded 'bge_fp16'"
+I1202 02:31:15.109756 1 server.cc:611] 
++------------------+------+
+| Repository Agent | Path |
++------------------+------+
++------------------+------+
+
+I1202 02:31:15.109785 1 server.cc:638] 
++----------+-----------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Backend  | Path                                                      | Config                                                                                                                                                         |
++----------+-----------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| tensorrt | /opt/tritonserver/backends/tensorrt/libtriton_tensorrt.so | {"cmdline":{"auto-complete-config":"false","backend-directory":"/opt/tritonserver/backends","min-compute-capability":"6.000000","default-max-batch-size":"4"}} |
++----------+-----------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+I1202 02:31:15.109818 1 server.cc:681] 
++----------+---------+--------+
+| Model    | Version | Status |
++----------+---------+--------+
+| bge_fp16 | 1       | READY  |
+| bge_fp32 | 1       | READY  |
++----------+---------+--------+
+
+I1202 02:31:15.131851 1 metrics.cc:889] "Collecting metrics for GPU 0: NVIDIA GeForce RTX 4060 Ti"
+I1202 02:31:15.136668 1 metrics.cc:782] "Collecting CPU metrics"
+I1202 02:31:15.136807 1 tritonserver.cc:2598] 
++----------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Option                           | Value                                                                                                                                                                                                           |
++----------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| server_id                        | triton                                                                                                                                                                                                          |
+| server_version                   | 2.60.0                                                                                                                                                                                                          |
+| server_extensions                | classification sequence model_repository model_repository(unload_dependents) schedule_policy model_configuration system_shared_memory cuda_shared_memory binary_tensor_data parameters statistics trace logging |
+| model_repository_path[0]         | /models                                                                                                                                                                                                         |
+| model_control_mode               | MODE_NONE                                                                                                                                                                                                       |
+| strict_model_config              | 1                                                                                                                                                                                                               |
+| model_config_name                |                                                                                                                                                                                                                 |
+| rate_limit                       | OFF                                                                                                                                                                                                             |
+| pinned_memory_pool_byte_size     | 268435456                                                                                                                                                                                                       |
+| cuda_memory_pool_byte_size{0}    | 67108864                                                                                                                                                                                                        |
+| min_supported_compute_capability | 6.0                                                                                                                                                                                                             |
+| strict_readiness                 | 1                                                                                                                                                                                                               |
+| exit_timeout                     | 30                                                                                                                                                                                                              |
+| cache_enabled                    | 0                                                                                                                                                                                                               |
++----------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+I1202 02:31:15.138467 1 grpc_server.cc:2562] "Started GRPCInferenceService at 0.0.0.0:8001"
+I1202 02:31:15.138628 1 http_server.cc:4789] "Started HTTPService at 0.0.0.0:8000"
+I1202 02:31:15.180263 1 http_server.cc:358] "Started Metrics Service at 0.0.0.0:8002"
+wsl: �hKm0R localhost �NtM�n�FO*g\��P0R WSL0NAT !j_N�v WSL 
+N/ec localhost �Nt0
+
+W1202 02:29:23.423433 1 logging.cc:43] "WARNING The logger passed into createInferRuntime differs from one already registered for an existing builder, runtime, or refitter. So the current new logger is ignored, and TensorRT will use the existing one which is returned by nvinfer1::getLogger() instead."
+W1202 02:31:14.224901 1 logging.cc:43] "WARNING The logger passed into createInferRuntime differs from one already registered for an existing builder, runtime, or refitter. So the current new logger is ignored, and TensorRT will use the existing one which is returned by nvinfer1::getLogger() instead."

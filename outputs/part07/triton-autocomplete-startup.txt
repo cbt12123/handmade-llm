@@ -1,0 +1,87 @@
+
+=============================
+== Triton Inference Server ==
+=============================
+
+NVIDIA Release 25.08 (build 202022639)
+Triton Server Version 2.60.0
+
+Copyright (c) 2018-2025, NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+
+Various files include modifications (c) NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+
+GOVERNING TERMS: The software and materials are governed by the NVIDIA Software License Agreement
+(found at https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-software-license-agreement/)
+and the Product-Specific Terms for NVIDIA AI Products
+(found at https://www.nvidia.com/en-us/agreements/enterprise-software/product-specific-terms-for-ai-products/).
+
+I1202 02:23:29.889807 1 pinned_memory_manager.cc:277] "Pinned memory pool is created at '0x204c00000' with size 268435456"
+I1202 02:23:29.889934 1 cuda_memory_manager.cc:107] "CUDA memory pool is created on device 0 with size 67108864"
+I1202 02:23:29.965303 1 model_lifecycle.cc:473] "loading: bge_fp16:1"
+I1202 02:23:29.967131 1 model_lifecycle.cc:473] "loading: bge_fp32:1"
+I1202 02:23:30.181566 1 tensorrt.cc:65] "TRITONBACKEND_Initialize: tensorrt"
+I1202 02:23:30.181618 1 tensorrt.cc:75] "Triton TRITONBACKEND API version: 1.19"
+I1202 02:23:30.181621 1 tensorrt.cc:81] "'tensorrt' TRITONBACKEND API version: 1.19"
+I1202 02:23:30.181624 1 tensorrt.cc:105] "backend configuration:\n{\"cmdline\":{\"auto-complete-config\":\"true\",\"backend-directory\":\"/opt/tritonserver/backends\",\"min-compute-capability\":\"6.000000\",\"default-max-batch-size\":\"4\"}}"
+I1202 02:23:30.182614 1 tensorrt.cc:231] "TRITONBACKEND_ModelInitialize: bge_fp16 (version 1)"
+I1202 02:23:30.182638 1 tensorrt.cc:231] "TRITONBACKEND_ModelInitialize: bge_fp32 (version 1)"
+W1202 02:23:30.225377 1 logging.cc:43] "WARNING The logger passed into createInferRuntime differs from one already registered for an existing builder, runtime, or refitter. So the current new logger is ignored, and TensorRT will use the existing one which is returned by nvinfer1::getLogger() instead."
+I1202 02:23:31.072729 1 logging.cc:46] "Loaded engine size: 197 MiB"
+I1202 02:23:31.142714 1 tensorrt.cc:297] "TRITONBACKEND_ModelInstanceInitialize: bge_fp16_0_0 (GPU device 0)"
+I1202 02:23:31.873408 1 logging.cc:46] "Loaded engine size: 389 MiB"
+I1202 02:23:31.997188 1 logging.cc:46] "Loaded engine size: 197 MiB"
+I1202 02:23:32.007577 1 tensorrt.cc:297] "TRITONBACKEND_ModelInstanceInitialize: bge_fp32_0_0 (GPU device 0)"
+W1202 02:23:32.051428 1 logging.cc:43] "WARNING The logger passed into createInferRuntime differs from one already registered for an existing builder, runtime, or refitter. So the current new logger is ignored, and TensorRT will use the existing one which is returned by nvinfer1::getLogger() instead."
+I1202 02:23:32.171846 1 logging.cc:46] "[MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +0, GPU +145, now: CPU 0, GPU 338 (MiB)"
+I1202 02:23:32.172709 1 instance_state.cc:186] "Created instance bge_fp16_0_0 on GPU 0 with stream priority 0 and optimization profile default[0];"
+I1202 02:23:32.173637 1 model_lifecycle.cc:849] "successfully loaded 'bge_fp16'"
+I1202 02:23:33.451787 1 logging.cc:46] "Loaded engine size: 389 MiB"
+I1202 02:23:33.597390 1 logging.cc:46] "[MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +0, GPU +1392, now: CPU 0, GPU 2118 (MiB)"
+I1202 02:23:33.597643 1 instance_state.cc:186] "Created instance bge_fp32_0_0 on GPU 0 with stream priority 0 and optimization profile default[0];"
+I1202 02:23:33.597974 1 model_lifecycle.cc:849] "successfully loaded 'bge_fp32'"
+I1202 02:23:33.598039 1 server.cc:611] 
++------------------+------+
+| Repository Agent | Path |
++------------------+------+
++------------------+------+
+
+I1202 02:23:33.598068 1 server.cc:638] 
++----------+-----------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Backend  | Path                                                      | Config                                                                                                                                                        |
++----------+-----------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| tensorrt | /opt/tritonserver/backends/tensorrt/libtriton_tensorrt.so | {"cmdline":{"auto-complete-config":"true","backend-directory":"/opt/tritonserver/backends","min-compute-capability":"6.000000","default-max-batch-size":"4"}} |
++----------+-----------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+I1202 02:23:33.598090 1 server.cc:681] 
++----------+---------+--------+
+| Model    | Version | Status |
++----------+---------+--------+
+| bge_fp16 | 1       | READY  |
+| bge_fp32 | 1       | READY  |
++----------+---------+--------+
+
+I1202 02:23:33.901041 1 metrics.cc:889] "Collecting metrics for GPU 0: NVIDIA GeForce RTX 4060 Ti"
+I1202 02:23:33.903136 1 metrics.cc:782] "Collecting CPU metrics"
+I1202 02:23:33.903327 1 tritonserver.cc:2598] 
++----------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Option                           | Value                                                                                                                                                                                                           |
++----------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| server_id                        | triton                                                                                                                                                                                                          |
+| server_version                   | 2.60.0                                                                                                                                                                                                          |
+| server_extensions                | classification sequence model_repository model_repository(unload_dependents) schedule_policy model_configuration system_shared_memory cuda_shared_memory binary_tensor_data parameters statistics trace logging |
+| model_repository_path[0]         | /models                                                                                                                                                                                                         |
+| model_control_mode               | MODE_NONE                                                                                                                                                                                                       |
+| strict_model_config              | 0                                                                                                                                                                                                               |
+| model_config_name                |                                                                                                                                                                                                                 |
+| rate_limit                       | OFF                                                                                                                                                                                                             |
+| pinned_memory_pool_byte_size     | 268435456                                                                                                                                                                                                       |
+| cuda_memory_pool_byte_size{0}    | 67108864                                                                                                                                                                                                        |
+| min_supported_compute_capability | 6.0                                                                                                                                                                                                             |
+| strict_readiness                 | 1                                                                                                                                                                                                               |
+| exit_timeout                     | 30                                                                                                                                                                                                              |
+| cache_enabled                    | 0                                                                                                                                                                                                               |
++----------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+I1202 02:23:34.132991 1 grpc_server.cc:2562] "Started GRPCInferenceService at 0.0.0.0:8001"
+I1202 02:23:34.133214 1 http_server.cc:4789] "Started HTTPService at 0.0.0.0:8000"
+I1202 02:23:34.183149 1 http_server.cc:358] "Started Metrics Service at 0.0.0.0:8002"

@@ -1,0 +1,10 @@
+{
+  "route": "bge_fp16",
+  "invalid_cases_passed": 10,
+  "shape": [
+    2,
+    768
+  ],
+  "max_norm_error": 0.0003574144036881943,
+  "elapsed_ms": 1542.9163390008398
+}

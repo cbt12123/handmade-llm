@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.astro/
+public/
+course-source.tar
+site-source.tar
+qa/
+*.log
+.edgeone/
+.env*
+release/
+
+# Tencent Cloud EdgeOne
+.env
+.edgeone/*
+.tef_dist/*
+  

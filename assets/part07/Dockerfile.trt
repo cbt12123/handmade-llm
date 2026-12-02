@@ -1,0 +1,6 @@
+FROM nvcr.io/nvidia/tritonserver:25.08-py3
+ENV NVIDIA_TENSORRT_DISABLE_INTERNAL_PIP=1
+# The base image has TensorRT 10.13.2.6 native libraries, but no Python bindings.
+# Install ONLY matching bindings/shim; keep the base SDK libraries unchanged.
+RUN python3 -m pip install --break-system-packages --no-cache-dir --no-deps \
+    tensorrt-cu13==10.13.2.6 tensorrt-cu13-bindings==10.13.2.6
